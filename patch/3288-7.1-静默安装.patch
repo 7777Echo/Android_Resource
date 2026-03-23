@@ -1,0 +1,124 @@
+commit ae01381f822f52191a34dca9c3da1a5fd75a990a
+Author: teamViewerServer <teamViewer@xxx.com>
+Date:   Mon May 27 16:55:36 2019 +0800
+
+    1.3288-7.1-静默安装
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 654e5d1..85c979c 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -31,6 +31,7 @@
+ 
+         <activity android:name=".PackageInstallerActivity"
+                 android:configChanges="orientation|keyboardHidden|screenSize"
++				android:theme="@android:style/Theme.NoDisplay"
+                 android:excludeFromRecents="true">
+             <intent-filter android:priority="1">
+                 <action android:name="android.intent.action.VIEW" />
+@@ -55,6 +56,7 @@
+ 
+         <activity android:name=".InstallAppProgress"
+                 android:exported="false" />
+ 
+         <activity android:name=".UninstallerActivity"
+diff --git a/src/com/android/packageinstaller/InstallAppProgress.java b/src/com/android/packageinstaller/InstallAppProgress.java
+index 49d91cf..73f50a6 100755
+--- a/src/com/android/packageinstaller/InstallAppProgress.java
++++ b/src/com/android/packageinstaller/InstallAppProgress.java
+@@ -58,6 +58,7 @@ import java.io.IOException;
+ import java.io.InputStream;
+ import java.io.OutputStream;
+ import java.util.List;
+ 
+ /**
+  * This activity corresponds to a download progress screen that is displayed 
+@@ -92,6 +93,9 @@ public class InstallAppProgress extends Activity implements View.OnClickListener
+         public void handleMessage(Message msg) {
+             switch (msg.what) {
+                 case INSTALL_COMPLETE:
+                     if (getIntent().getBooleanExtra(Intent.EXTRA_RETURN_RESULT, false)) {
+                         Intent result = new Intent();
+                         result.putExtra(Intent.EXTRA_INSTALL_RESULT, msg.arg1);
+@@ -122,6 +126,12 @@ public class InstallAppProgress extends Activity implements View.OnClickListener
+                                 enabled = true;
+                             }
+                         }
++						
++						/*  <B0><B2>?<CD><EA><B3>?<F3><C6><F4><B6><AF>  pre by qhj */
++                        InstallAppProgress.this.startActivity(mLaunchIntent);
++                        finish();
++                        /* pre by qhj */
++						
+                         if (enabled) {
+                             mLaunchButton.setOnClickListener(InstallAppProgress.this);
+                         } else {
+@@ -156,6 +166,12 @@ public class InstallAppProgress extends Activity implements View.OnClickListener
+             }
+         }
+     };
+ 
+     private final BroadcastReceiver mBroadcastReceiver = new BroadcastReceiver() {
+         @Override
+--- a/src/com/android/packageinstaller/PackageInstallerActivity.java
++++ b/src/com/android/packageinstaller/PackageInstallerActivity.java
+@@ -223,6 +223,11 @@ public class PackageInstallerActivity extends Activity implements OnCancelListen
+         removeDialog(id);
+         showDialog(id);
+     }
++    @Override
++    protected void onResume() {
++               finish();
++               super.onResume();
++       }
+ 
+     @Override
+     public Dialog onCreateDialog(int id, Bundle bundle) {
+@@ -458,6 +463,7 @@ public class PackageInstallerActivity extends Activity implements OnCancelListen
+         mCancel.setOnClickListener(this);
+ 
+         boolean wasSetUp = processPackageUri(packageUri);
++               startInstall();
+         if (!wasSetUp) {
+             return;
+         }
+
+
+//////////////////////////在特定环境下(比如适配星际或者某些客户apk在线升级，以上补丁有可能会引发PackageInstall.apk报错。这时候用下面补丁)
+diff --git a/src/com/android/packageinstaller/InstallAppProgress.java b/src/com/android/packageinstaller/InstallAppProgress.java
+index 6552b43..493c808 100755
+--- a/src/com/android/packageinstaller/InstallAppProgress.java
++++ b/src/com/android/packageinstaller/InstallAppProgress.java
+@@ -125,6 +125,8 @@ public class InstallAppProgress extends Activity implements View.OnClickListener
+                                 enabled = true;
+                             }
+                         }
++                                               InstallAppProgress.this.startActivity(mLaunchIntent);
++                                               finish();
+                         if (enabled) {
+                             mLaunchButton.setOnClickListener(InstallAppProgress.this);
+                         } else {
+diff --git a/src/com/android/packageinstaller/PackageInstallerActivity.java b/src/com/android/packageinstaller/PackageInstallerActivity.java
+index de68582..09875a2 100644
+--- a/src/com/android/packageinstaller/PackageInstallerActivity.java
++++ b/src/com/android/packageinstaller/PackageInstallerActivity.java
+@@ -223,7 +223,10 @@ public class PackageInstallerActivity extends Activity implements OnCancelListen
+         removeDialog(id);
+         showDialog(id);
+     }
+-
++    @Override
++    protected void onResume() {
++        super.onResume();
++       }
+     @Override
+     public Dialog onCreateDialog(int id, Bundle bundle) {
+         switch (id) {
+@@ -391,7 +394,7 @@ public class PackageInstallerActivity extends Activity implements OnCancelListen
+         } catch (NameNotFoundException e) {
+             mAppInfo = null;
+         }
+-
++               startInstall();
+         startInstallConfirm();
+     }

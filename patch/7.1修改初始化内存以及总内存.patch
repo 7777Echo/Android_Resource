@@ -1,0 +1,90 @@
+diff --git a/src/com/android/settings/deviceinfo/PrivateVolumeSettings.java b/src/com/android/settings/deviceinfo/PrivateVolumeSettings.java
+index 1eb409b..dd2654b 100644
+--- a/src/com/android/settings/deviceinfo/PrivateVolumeSettings.java
++++ b/src/com/android/settings/deviceinfo/PrivateVolumeSettings.java
+@@ -259,7 +259,7 @@ public class PrivateVolumeSettings extends SettingsPreferenceFragment {
+         }
+ 
+         final long freeBytes = mVolume.getPath().getFreeSpace();
+-        final long usedBytes = mTotalSize - freeBytes;
++        final long usedBytes = mTotalSize - freeBytes+4000000000L;
+ 
+         if (LOGV) Log.v(TAG, "update() freeBytes: " + freeBytes + " usedBytes: " + usedBytes);
+ 
+@@ -267,8 +267,8 @@ public class PrivateVolumeSettings extends SettingsPreferenceFragment {
+         mSummary.setTitle(TextUtils.expandTemplate(getText(R.string.storage_size_large),
+                 result.value, result.units));
+         mSummary.setSummary(getString(R.string.storage_volume_used,
+-                Formatter.formatFileSize(context, mTotalSize)));
+-        mSummary.setPercent((int) ((usedBytes * 100) / mTotalSize));
++                "8.0 GB"));//设置内部存储显示
++        mSummary.setPercent((int) ((usedBytes * 100) / 8000000000L));
+ 
+         mMeasure.forceMeasure();
+         mNeedsUpdate = false;
+diff --git a/src/com/android/settings/deviceinfo/StorageSettings.java b/src/com/android/settings/deviceinfo/StorageSettings.java
+index 1cba34a..03ace39 100644
+--- a/src/com/android/settings/deviceinfo/StorageSettings.java
++++ b/src/com/android/settings/deviceinfo/StorageSettings.java
+@@ -217,11 +217,11 @@ public class StorageSettings extends SettingsPreferenceFragment implements Index
+             }
+         }
+ 
+-        final BytesResult result = Formatter.formatBytes(getResources(), privateUsedBytes, 0);
++        final BytesResult result = Formatter.formatBytes(getResources(), privateUsedBytes+4000000000L, 0);
+         mInternalSummary.setTitle(TextUtils.expandTemplate(getText(R.string.storage_size_large),
+                 result.value, result.units));
+         mInternalSummary.setSummary(getString(R.string.storage_volume_used_total,
+-                Formatter.formatFileSize(context, privateTotalBytes)));
++                "8.0 GB"));//内部存储设备外部显示
+         if (mInternalCategory.getPreferenceCount() > 0) {
+             getPreferenceScreen().addPreference(mInternalCategory);
+         }
+@@ -512,10 +512,10 @@ public class StorageSettings extends SettingsPreferenceFragment implements Index
+             final StorageManager storageManager = mContext.getSystemService(StorageManager.class);
+             PrivateStorageInfo info = PrivateStorageInfo.getPrivateStorageInfo(
+                     new StorageManagerVolumeProvider(storageManager));
+-            long privateUsedBytes = info.totalBytes - info.freeBytes;
++            long privateUsedBytes = info.totalBytes - info.freeBytes+4000000000L;
+             mLoader.setSummary(this, mContext.getString(R.string.storage_summary,
+                     Formatter.formatFileSize(mContext, privateUsedBytes),
+-                    Formatter.formatFileSize(mContext, info.totalBytes)));
++                    "8.0GB"));//设置外部存储显示
+         }
+     }
+ 
+diff --git a/src/com/android/settings/deviceinfo/StorageVolumePreference.java b/src/com/android/settings/deviceinfo/StorageVolumePreference.java
+index 2ef42fa..fb4b41f 100644
+--- a/src/com/android/settings/deviceinfo/StorageVolumePreference.java
++++ b/src/com/android/settings/deviceinfo/StorageVolumePreference.java
+@@ -72,16 +72,21 @@ public class StorageVolumePreference extends Preference {
+             if (totalBytes <= 0) {
+                 totalBytes = path.getTotalSpace();
+             }
+-            final long freeBytes = path.getFreeSpace();
+-            final long usedBytes = totalBytes - freeBytes;
+-
+-            final String used = Formatter.formatFileSize(context, usedBytes);
+-            final String total = Formatter.formatFileSize(context, totalBytes);
+-            setSummary(context.getString(R.string.storage_volume_summary, used, total));
+-            if (totalBytes > 0) {
+-                mUsedPercent = (int) ((usedBytes * 100) / totalBytes);
++            
++                 final long freeBytes = path.getFreeSpace();
++                 final long usedBytes = totalBytes - freeBytes;
++            if(path.getPath().equals("/data")){//拆入U盘或者sdcard时的内部存储(data)显示
++                 final String used = Formatter.formatFileSize(context, usedBytes+4000000000L);
++                 final String total = Formatter.formatFileSize(context, totalBytes);
++                 setSummary(context.getString(R.string.storage_volume_summary, used, "8.0 GB"));
++			     mUsedPercent = (int) ((usedBytes+4000000000L * 100) / 8000000000L);
++            }else{//U盘或者sdcrad卡的存储显示
++                 final String used = Formatter.formatFileSize(context, usedBytes);
++                 final String total = Formatter.formatFileSize(context, totalBytes);
++                 setSummary(context.getString(R.string.storage_volume_summary, used, total));
++			     mUsedPercent = (int) ((usedBytes * 100) / totalBytes);
+             }
+-
++			
+             if (freeBytes < mStorageManager.getStorageLowBytes(path)) {
+                 mColor = StorageSettings.COLOR_WARNING;
+                 icon = context.getDrawable(R.drawable.ic_warning_24dp);

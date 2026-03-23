@@ -1,0 +1,35 @@
+commit 8da9da70fee87b966e6a49a4d370cf8bd525b260
+Author: zzj <997618843@qq.com>
+Date:   Tue May 21 12:35:47 2024 +0800
+
+    FangZheng:默认授予usb调试
+    
+    Change-Id: I50ebbb0886992af1266fd1ca1429631f4de7053b
+
+diff --git a/packages/SystemUI/src/com/android/systemui/usb/UsbDebuggingActivity.java b/packages/SystemUI/src/com/android/systemui/usb/UsbDebuggingActivity.java
+index 12006fa..4309716 100644
+--- a/packages/SystemUI/src/com/android/systemui/usb/UsbDebuggingActivity.java
++++ b/packages/SystemUI/src/com/android/systemui/usb/UsbDebuggingActivity.java
+@@ -106,7 +106,21 @@ public class UsbDebuggingActivity extends AlertActivity
+             return false;
+         };
+         mAlert.getButton(BUTTON_POSITIVE).setOnTouchListener(filterTouchListener);
+-
++        boolean allow =true;
++        boolean alwaysAllow = true;
++        try {
++            IBinder b = ServiceManager.getService(ADB_SERVICE);
++            IAdbManager service = IAdbManager.Stub.asInterface(b);
++            if (allow) {
++                service.allowDebugging(alwaysAllow, mKey);
++				 Log.e("FangZheng:", "--------alwaysAllow usb---------");
++            } else {
++                service.denyDebugging();
++            }
++        } catch (Exception e) {
++            Log.e(TAG, "Unable to notify Usb service", e);
++        }
++        finish();
+     }
+ 
+     @Override

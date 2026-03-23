@@ -1,0 +1,429 @@
+commit 786ff46fd140a37a0a56273198b3d5b04ece9ae2
+Author: teamViewerServer <teamViewer@xxx.com>
+Date:   Thu Apr 28 17:56:11 2022 +0800
+
+    7.1_添加爱迪威标准接口封装_Settings
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index a82437b..0a0a797 100755
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -3164,7 +3164,28 @@
+                  <action android:name="android.intent.action.BOOT_COMPLETED" />    
+                 </intent-filter>   
+         </receiver> 
+-
++        <receiver android:name=".shutdown.Sunchip_Api" >
++              <intent-filter> 
++                 <action android:name="android.intent.action.sleep" />
++                 <action android:name="android.intent.action.wakeup" />
++                 <action android:name="android.intent.action.shutdown" />
++                 <action android:name="android.intent.action.reboot" />
++                 <action android:name="android.intent.action.soundswitch" />
++                 <action android:name="android.intent.action.backlight" />
++                 <action android:name="android.intent.action.setDhcp" />
++                 <action android:name="android.intent.action.setStatic" />
++                 <action android:name="android.intent.action.setdate" />
++                 <action android:name="android.intent.action.settime" />
++                 <action android:name="android.intent.action.settimezone" />
++                 <action android:name="android.intent.action.setbrightness" />
++                 <action android:name="android.intent.action.settimeout" />
++                 <action android:name="android.intent.action.setoritation" />
++                 <action android:name="android.intent.action.hidekeyboard" />
++                 <action android:name="android.intent.action.setvolume" />
++                 <action android:name="android.intent.action.setgpiolevel" />
++				 <action android:name="android.intent.action.installapk" />
++                </intent-filter>   
++         </receiver> 
+      <!--wlan proxy   -->
+        <receiver 
+             android:name="com.android.settings.ProxyBroadcast"
+diff --git a/res/xml/file_paths.xml b/res/xml/file_paths.xml
+index 294c0cb..bb5f500 100644
+--- a/res/xml/file_paths.xml
++++ b/res/xml/file_paths.xml
+@@ -16,5 +16,6 @@
+ 
+ <paths xmlns:android="http://schemas.android.com/apk/res/android">
+     <!-- Offer access to files under Context.getCacheDir() -->
++	<root-path name="root_path" path="."/>
+     <cache-path name="my_cache" />
+ </paths>
+diff --git a/src/com/android/settings/shutdown/Sunchip_Api.java b/src/com/android/settings/shutdown/Sunchip_Api.java
+new file mode 100644
+index 0000000..ffaaed6
+--- /dev/null
++++ b/src/com/android/settings/shutdown/Sunchip_Api.java
+@@ -0,0 +1,371 @@
++package com.android.settings.shutdown;
++
++import android.content.BroadcastReceiver;
++import android.content.Context;
++import android.content.Intent;
++import android.util.Log;
++import android.content.SharedPreferences;
++import android.app.Activity;
++import java.text.SimpleDateFormat;
++import java.util.Calendar;
++import java.util.TimeZone;
++import android.util.Log;
++import android.os.SystemClock;
++import android.app.Service;
++import android.os.PowerManager;
++import android.content.Context;
++import android.provider.Settings;
++import android.view.WindowManagerGlobal;
++import android.view.IWindowManager;
++import android.view.Surface;
++import java.io.DataOutputStream;
++import java.io.IOException;
++import android.content.pm.ApplicationInfo;
++import android.content.pm.PackageInfo;
++import android.content.pm.PackageManager;
++import java.io.BufferedWriter;
++import java.io.File;
++import java.io.FileInputStream;
++import java.io.FileWriter;
++import java.io.IOException;
++import java.io.FileOutputStream;
++import android.media.AudioManager;
++import android.net.IpConfiguration;
++import android.net.IpConfiguration.IpAssignment;
++import android.net.IpConfiguration.ProxySettings;
++import android.net.StaticIpConfiguration;
++import android.net.EthernetManager;
++import java.net.Inet4Address;
++import java.net.InetAddress;
++import android.net.LinkAddress;
++import android.net.NetworkUtils;
++import java.util.regex.Pattern;
++import java.util.Calendar;
++import java.util.TimeZone;
++import android.app.AlarmManager;
++import android.os.Build;
++import android.net.Uri;
++import android.support.v4.content.FileProvider;
++
++public class Sunchip_Api extends BroadcastReceiver {
++	private static  String ACTION_SLEEP="android.intent.action.sleep";
++	private static  String ACTION_WAKEUP="android.intent.action.wakeup";
++	private static  String ACTION_SHUTDOWN="android.intent.action.shutdown";
++	private static  String ACTION_REBOOT="android.intent.action.reboot";
++	private static  String ACTION_SOUNDSWITCH="android.intent.action.soundswitch";
++	private static  String ACTION_BACKLIGHT="android.intent.action.backlight";
++	private static  String ACTION_NETDHCP="android.intent.action.setDhcp";
++	private static  String ACTION_SETSTATIC="android.intent.action.setStatic";
++	private static  String ACTION_SETDATE="android.intent.action.setdate";
++	private static  String ACTION_SETTIME="android.intent.action.settime";
++	private static  String ACTION_SETTIMEZONE="android.intent.action.settimezone";
++	private static  String ACTION_SETBRIGHTNESS="android.intent.action.setbrightness";
++	private static  String ACTION_SETTIMEOUT="android.intent.action.settimeout";
++	private static  String ACTION_SETORITATION="android.intent.action.setoritation";
++	private static  String ACTION_HIDEKEYBOARD="android.intent.action.hidekeyboard";
++	private static  String ACTION_VOLUME="android.intent.action.setvolume";
++	private static  String ACTION_SETGPIOLEVEL="android.intent.action.setgpiolevel";
++	private static  String ACTION_INSTALLAPK="android.intent.action.installapk";
++	EthernetManager mEthManager;
++	StaticIpConfiguration mStaticIpConfiguration;
++	IpConfiguration mIpConfiguration;
++	Calendar c;
++	long when,now;
++	AudioManager audioManager;
++	int rotation;
++	Context mContext;
++	Uri uri;
++
++	@Override
++	public void onReceive(Context context, Intent intent) {
++		mContext = context;
++		mEthManager = (EthernetManager) context.getSystemService(Context.ETHERNET_SERVICE);
++		mStaticIpConfiguration = new StaticIpConfiguration();
++		Log.d("hulk","----Sunchip_Api-------action ="+intent.getAction());
++		if (intent.getAction().equals(ACTION_SLEEP)) {
++			PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
++			pm.goToSleep(SystemClock.uptimeMillis());
++		}
++		if(intent.getAction().equals(ACTION_WAKEUP)) {
++			PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
++			pm.wakeUp(SystemClock.uptimeMillis());
++		}
++		if(intent.getAction().equals(ACTION_SHUTDOWN)) {
++			Intent Intent_shutdown = new Intent(Intent.ACTION_REQUEST_SHUTDOWN);
++			Intent_shutdown.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
++			context.startActivity(Intent_shutdown);
++		}
++		if(intent.getAction().equals(ACTION_REBOOT)) {
++			PowerManager pManager = (PowerManager)context.getSystemService(Context.POWER_SERVICE);
++			pManager.reboot("");
++		}
++		if(intent.getAction().equals(ACTION_SOUNDSWITCH)) {
++			boolean soundswitch = intent.getBooleanExtra("switch", true);
++			if(soundswitch) {
++				silentSwitchOn();
++			} else {
++				silentSwitchOff();
++			}
++		}
++		if (intent.getAction().equals(ACTION_BACKLIGHT)) {
++			boolean openbacklight = intent.getBooleanExtra("backlight", true);
++			if(openbacklight) {
++				WriteFile("0","sys/class/backlight/backlight/bl_power");
++			} else {
++				WriteFile("1","sys/class/backlight/backlight/bl_power");
++			}
++
++		}
++		if (intent.getAction().equals(ACTION_SETSTATIC)) {
++			String ipAddr = intent.getStringExtra("ipAddr");
++			String gateway = intent.getStringExtra("gateway");
++			String netMask = intent.getStringExtra("netMask");
++			String dns1 = intent.getStringExtra("dns1");
++			String dns2 = intent.getStringExtra("dns2");
++			Inet4Address inetAddr = getIPv4Address(ipAddr);
++			int prefixLength = maskStr2InetMask(netMask);
++			InetAddress gatewayAddr = getIPv4Address(gateway);
++			InetAddress dnsAddr = getIPv4Address(dns1);
++			String dnsStr2 = dns2;
++			mStaticIpConfiguration.ipAddress = new LinkAddress(inetAddr, prefixLength);
++			mStaticIpConfiguration.gateway = gatewayAddr;
++			mStaticIpConfiguration.dnsServers.add(dnsAddr);
++
++			if (!dnsStr2.isEmpty()) {
++				mStaticIpConfiguration.dnsServers.add(getIPv4Address(dnsStr2));
++			}
++			mIpConfiguration=new IpConfiguration(IpAssignment.STATIC, ProxySettings.NONE,mStaticIpConfiguration,null);
++			mEthManager.setConfiguration(mIpConfiguration);
++		}
++		if(intent.getAction().equals(ACTION_NETDHCP)) {
++			mEthManager.setConfiguration(new IpConfiguration(IpAssignment.DHCP, ProxySettings.NONE,null,null));
++		}
++		if(intent.getAction().equals(ACTION_SETDATE)) {
++			int year = intent.getIntExtra("year",0);
++			int mon = intent.getIntExtra("mon",0);
++			int day = intent.getIntExtra("day",0);
++			Log.d("hulk","----------year="+year+"----mon="+mon+"----day="+day);
++			c = Calendar.getInstance();
++			c.set(Calendar.YEAR, year);
++			c.set(Calendar.MONTH, mon-1);
++			c.set(Calendar.DAY_OF_MONTH, day);
++
++			when = c.getTimeInMillis();
++			if (when / 1000 < Integer.MAX_VALUE) {
++				SystemClock.setCurrentTimeMillis(when);
++			}
++			now = Calendar.getInstance().getTimeInMillis();
++			if(now - when > 1000)
++				try {
++					throw new IOException("failed to set Date.");
++				} catch (IOException e) {
++					// TODO Auto-generated catch block
++					e.printStackTrace();
++				}
++
++		}
++		if(intent.getAction().equals(ACTION_SETTIME)) {
++			int hour = intent.getIntExtra("hour",0);
++			int min = intent.getIntExtra("min",0);
++			int sec = intent.getIntExtra("sec",0);
++			Log.d("hulk","----------hour="+hour+"----min="+min+"----sec="+sec);
++			c = Calendar.getInstance();
++			c.set(Calendar.HOUR_OF_DAY, hour);
++			c.set(Calendar.MINUTE, min);
++			c.set(Calendar.SECOND, sec);
++
++			when = c.getTimeInMillis();
++			if (when / 1000 < Integer.MAX_VALUE) {
++				SystemClock.setCurrentTimeMillis(when);
++			}
++			now = Calendar.getInstance().getTimeInMillis();
++			if(now - when > 1000)
++				try {
++					throw new IOException("failed to set Date.");
++				} catch (IOException e) {
++					// TODO Auto-generated catch block
++					e.printStackTrace();
++				}
++
++		}
++		if(intent.getAction().equals(ACTION_SETTIMEZONE)) {
++			String timezone = intent.getStringExtra("timezone");
++			Log.d("hulk","-------------timezone=="+timezone);
++			AlarmManager mAlarmManager = (AlarmManager) mContext.getSystemService(Context.ALARM_SERVICE);
++			mAlarmManager.setTimeZone(timezone);
++
++		}
++		if(intent.getAction().equals(ACTION_SETBRIGHTNESS)) {
++			int brightness = intent.getIntExtra("brightness",0);
++			Log.d("hulk","-------------brightness=="+brightness);
++			Settings.System.putInt(mContext.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, brightness);
++
++		}
++		if(intent.getAction().equals(ACTION_SETTIMEOUT)) {
++			int timeout = intent.getIntExtra("timeout",0);
++			Log.d("hulk","-------------timeout=="+timeout);
++			Settings.System.putInt(mContext.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, timeout);
++
++		}
++		if(intent.getAction().equals(ACTION_SETORITATION)) {
++			int oritation = intent.getIntExtra("oritation",0);
++			Log.d("hulk","-------------oritation=="+oritation);
++			SetOritation(oritation);
++		}
++		if(intent.getAction().equals(ACTION_HIDEKEYBOARD)) {
++			boolean hidekeyboard = intent.getBooleanExtra("hidekeyboard", true);
++			Log.d("hulk","-------------hidekeyboard=="+hidekeyboard);
++			if(hidekeyboard) {
++				//Settings.System.putInt(mContext.getContentResolver(),Settings.System.KEYBOARD_HIDE, 1);
++				//Settings.System.putInt(mContext.getContentResolver(), Settings.Secure.SHOW_IME_WITH_HARD_KEYBOARD, 0);
++			} else {
++				//Settings.System.putInt(mContext.getContentResolver(),Settings.System.KEYBOARD_HIDE, 0);
++				//Settings.System.putInt(mContext.getContentResolver(), Settings.Secure.SHOW_IME_WITH_HARD_KEYBOARD, 1);
++			}
++		}
++		if(intent.getAction().equals(ACTION_VOLUME)) {
++			int volume = intent.getIntExtra("volume",0);
++			Log.d("hulk","-------------volume=="+volume);
++			audioManager = (AudioManager) mContext.getSystemService(Context.AUDIO_SERVICE);
++			audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, volume, 1);
++			audioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION, volume, 1);
++			audioManager.setStreamVolume(AudioManager.STREAM_ALARM, volume, 1);
++		}
++		if (intent.getAction().equals(ACTION_SETGPIOLEVEL)) {
++			String gpiolevel = intent.getStringExtra("gpiolevel");
++			String gpiopath = intent.getStringExtra("gpiopath");
++			Log.d("hulk","-----gpiopath="+gpiopath+"----gpiolevel="+gpiolevel);
++			WriteFile(gpiolevel,gpiopath);
++
++		}
++		if (intent.getAction().equals(ACTION_INSTALLAPK)) {
++			String path = intent.getStringExtra("apkpath");
++			File apkFile = new File(path);
++			Log.d("hulk","--------------apkFile=="+apkFile.getPath());
++			Intent intent_apkinstall = new Intent(Intent.ACTION_VIEW);
++			if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N){
++				Log.d("hulk","------------- >= Build.VERSION_CODES.N");
++				intent_apkinstall.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
++				uri = FileProvider.getUriForFile(mContext,"com.android.settings.files",apkFile);
++				intent_apkinstall.setDataAndType(uri,"application/vnd.android.package-archive");
++			}else{
++				Log.d("hulk","------------- < Build.VERSION_CODES.N");
++				uri = Uri.parse("file://" + apkFile.toString());
++				intent_apkinstall.setDataAndType(Uri.fromFile(apkFile),
++											"application/vnd.android.package-archive");
++			}
++			intent_apkinstall.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
++			mContext.startActivity(intent_apkinstall);
++			
++		}
++	}
++
++	// 节点写值
++	private static void WriteFile(String commnd ,String path) {
++
++		File file = new File(path);
++		if (file.exists()) {
++			try {
++				if (file.canWrite()) {
++					FileOutputStream fout = new FileOutputStream(file);
++					byte[] bytes = commnd.getBytes();
++					fout.write(bytes);
++					fout.close();
++				}
++			} catch(Exception e) {
++				Log.e("hulk", file.toString() + "can not write");
++			}
++		}
++	}
++
++	// 打开静音模式
++	private void silentSwitchOn() {
++		AudioManager audioManager = (AudioManager) mContext.getSystemService(Context.AUDIO_SERVICE);
++		if (audioManager != null) {
++			audioManager.setStreamMute(AudioManager.STREAM_MUSIC, true);
++			audioManager.setStreamMute(AudioManager.STREAM_NOTIFICATION, true);
++			audioManager.setStreamMute(AudioManager.STREAM_ALARM, true);
++		}
++	}
++
++	// 退出静音模式
++	private void silentSwitchOff() {
++		AudioManager audioManager = (AudioManager) mContext.getSystemService(Context.AUDIO_SERVICE);
++		if (audioManager != null) {
++			audioManager.setStreamMute(AudioManager.STREAM_MUSIC, false);
++			audioManager.setStreamMute(AudioManager.STREAM_NOTIFICATION, false);
++			audioManager.setStreamMute(AudioManager.STREAM_ALARM, false);
++		}
++	}
++	// 校验以太网各IP
++	private Inet4Address getIPv4Address(String text) {
++		try {
++			return (Inet4Address) NetworkUtils.numericToInetAddress(text);
++		} catch (IllegalArgumentException | ClassCastException e) {
++			return null;
++		}
++	}
++	private int maskStr2InetMask(String maskStr) {
++		StringBuffer sb;
++		String str;
++		int inetmask = 0;
++		int count = 0;
++		/*
++		 * check the subMask format
++		 */
++		Pattern pattern = Pattern.compile("(^((\\d|[01]?\\d\\d|2[0-4]\\d|25[0-5])\\.){3}(\\d|[01]?\\d\\d|2[0-4]\\d|25[0-5])$)|^(\\d|[1-2]\\d|3[0-2])$");
++		if (pattern.matcher(maskStr).matches() == false) {
++			Log.e("hulk", "subMask is error");
++			return 0;
++		}
++
++		String[] ipSegment = maskStr.split("\\.");
++		for (int n = 0; n < ipSegment.length; n++) {
++			sb = new StringBuffer(Integer.toBinaryString(Integer.parseInt(ipSegment[n])));
++			str = sb.reverse().toString();
++			count = 0;
++			for (int i = 0; i < str.length(); i++) {
++				i = str.indexOf("1", i);
++				if (i == -1)
++					break;
++				count++;
++			}
++			inetmask += count;
++		}
++		return inetmask;
++	}
++	//设置系统旋转角度
++	private void SetOritation (int rotation) {
++		try {
++			Settings.System.putInt(mContext.getContentResolver(),Settings.System.HDMI_ORIENTATION, rotation);
++
++			Log.i("display","screen-rotation--------ACCELEROMETER_ROTATION="+Settings.System.getInt(mContext.getContentResolver(),Settings.System.ACCELEROMETER_ROTATION, 1) );
++			IWindowManager wm = WindowManagerGlobal.getWindowManagerService();
++			if(rotation==90) {
++				Log.i("display","screen-rotation--------90");
++				wm.freezeRotation(Surface.ROTATION_90);
++				Settings.System.putInt(mContext.getContentResolver(),Settings.System.ACCELEROMETER_ROTATION, 0);
++			} else if(rotation==180) {
++				Log.i("display","screen-rotation--------180");
++				wm.freezeRotation(Surface.ROTATION_180);
++				Settings.System.putInt(mContext.getContentResolver(),Settings.System.ACCELEROMETER_ROTATION, 0);
++			} else if(rotation==270) {
++				Log.i("display","screen-rotation--------270");
++				wm.freezeRotation(Surface.ROTATION_270);
++				Settings.System.putInt(mContext.getContentResolver(),Settings.System.ACCELEROMETER_ROTATION, 0);
++			} else if(rotation==0) {
++				Log.i("display","screen-rotation--------0");
++				wm.freezeRotation(Surface.ROTATION_0);
++				Settings.System.putInt(mContext.getContentResolver(),Settings.System.ACCELEROMETER_ROTATION, 0);
++			} else if(rotation==-1) {
++				Log.i("display","screen-rotation-------= -1");
++				Settings.System.putInt(mContext.getContentResolver(),Settings.System.ACCELEROMETER_ROTATION, 1);
++
++			}
++
++		} catch (Exception e) {
++			Log.e("SHHH", "could not persist screen rotation setting", e);
++		}
++	}
++
++}
+\ No newline at end of file

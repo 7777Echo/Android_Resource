@@ -1,0 +1,187 @@
+
+
+------------------------------------------------frameworks/base/-----------------------------------------------------
+
+
+diff --git a/Android.mk b/Android.mk
+index ad4ad99..8ae2976 100755
+--- a/Android.mk
++++ b/Android.mk
+@@ -80,6 +80,8 @@ LOCAL_SRC_FILES += \
+        core/java/android/app/INotificationManager.aidl \
+        core/java/android/app/IProcessObserver.aidl \
++       core/java/android/app/IADWApiManager.aidl \
++       core/java/android/app/ADWApiManager.java \
+        core/java/android/app/ISearchManager.aidl \
+        core/java/android/app/ISearchManagerCallback.aidl \
+        core/java/android/app/IServiceConnection.aidl \
+        core/java/android/app/IStopUserCallback.aidl \
+		
+		
+diff --git a/core/java/android/content/Context.java b/core/java/android/content/Context.java
+index dde2833..8e391c3 100644
+--- a/core/java/android/content/Context.java
++++ b/core/java/android/content/Context.java
+@@ -2653,6 +2653,8 @@ public abstract class Context {
+             LOCATION_SERVICE,
+             //@hide: COUNTRY_DETECTOR,
+             SEARCH_SERVICE,
++                       //add by hulk  SystemAPI
++                       ADW_SERVICE,
+             SENSOR_SERVICE,
+             STORAGE_SERVICE,
+             WALLPAPER_SERVICE,
+@@ -3029,6 +3031,15 @@ public abstract class Context {
+      * @see android.app.SearchManager
+      */
+     public static final String SEARCH_SERVICE = "search";
++       
++    /**
++     * 
++     * 
++     * add by hulk  SystemAPI
++     * 
++     * 
++     */
++    public static final String ADW_SERVICE = "adw_service";
+ 
+     /**
+      * Use with {@link #getSystemService} to retrieve a {@link
+	  
+	  
+diff --git a/core/res/AndroidManifest.xml b/core/res/AndroidManifest.xml
+index a1003b3..39cdc3c 100644
+--- a/core/res/AndroidManifest.xml
++++ b/core/res/AndroidManifest.xml
+@@ -26,6 +26,26 @@
+     <!-- ================================================ -->
+     <eat-comment />
+ 
++       <protected-broadcast android:name="android.intent.action.sleep" />
++       <protected-broadcast android:name="android.intent.action.wakeup" />
++       <protected-broadcast android:name="android.intent.action.shutdown" />
++       <protected-broadcast android:name="android.intent.action.reboot" />
++       <protected-broadcast android:name="android.intent.action.soundswitch" />
++       <protected-broadcast android:name="android.intent.action.backlight" />
++       <protected-broadcast android:name="android.intent.action.setDhcp" />
++       <protected-broadcast android:name="android.intent.action.setStatic" />
++       <protected-broadcast android:name="android.intent.action.setdate" />
++       <protected-broadcast android:name="android.intent.action.settime" />
++       <protected-broadcast android:name="android.intent.action.settimezone" />
++       <protected-broadcast android:name="android.intent.action.setbrightness" />
++       <protected-broadcast android:name="android.intent.action.settimeout" />
++       <protected-broadcast android:name="android.intent.action.setoritation" />
++       <protected-broadcast android:name="android.intent.action.hidekeyboard" />
++       <protected-broadcast android:name="android.intent.action.setvolume" />
++       <protected-broadcast android:name="android.intent.action.setgpiolevel" />
++       <protected-broadcast android:name="android.intent.action.installapk" />
++       
+     <protected-broadcast android:name="android.intent.action.SCREEN_OFF" />
+     <protected-broadcast android:name="android.intent.action.SCREEN_ON" />
+     <protected-broadcast android:name="android.intent.action.USER_PRESENT" />
+	 
+	 
+	 
+	 
+diff --git a/services/java/com/android/server/SystemServer.java b/services/java/com/android/server/SystemServer.java
+index 393f062..ae02ffd 100644
+--- a/services/java/com/android/server/SystemServer.java
++++ b/services/java/com/android/server/SystemServer.java
+@@ -158,6 +158,8 @@ public final class SystemServer {
+     private static final String MOUNT_SERVICE_CLASS =
+             "com.android.server.MountService$Lifecycle";
+     private static final String SEARCH_MANAGER_SERVICE_CLASS =
+			"com.android.server.search.SearchManagerService$Lifecycle";
++       private static final String ADWAPI_MANAGER_SERVICE_CLASS =
++            "com.android.server.ADWApiManagerService$Lifecycle";
+     private static final String THERMAL_OBSERVER_CLASS =
+             "com.google.android.clockwork.ThermalObserver";
+@@ -972,6 +974,15 @@ public final class SystemServer {
+                 }
+                 Trace.traceEnd(Trace.TRACE_TAG_SYSTEM_SERVER);
+             }
++                       if (!disableNonCoreServices && !disableSearchManager) {
++                traceBeginAndSlog("StartADWApiManagerService");
++                try {
++                    mSystemServiceManager.startService(ADWAPI_MANAGER_SERVICE_CLASS);
++                } catch (Throwable e) {
++                    reportWtf("starting ADWApiManager Service", e);
++                }
++                Trace.traceEnd(Trace.TRACE_TAG_SYSTEM_SERVER);
++            }
+ 
+             mSystemServiceManager.startService(DropBoxManagerService.class);
+ 
+ 
+ 
+----------------------------------------------packages/apps/Settings/------------------------------------------------------------------
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 3020adb..9ee03e0 100755
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -3157,13 +3157,7 @@
+             android:theme="@android:style/Theme.NoDisplay"
+             android:permission="android.permission.DUMP"
+             android:enabled="@bool/config_has_help" />
+         <service android:name=".shutdown.ShutService" ></service>
+         <receiver android:name=".shutdown.ShutdownBroadcastReceiver" >
+               <intent-filter> 
+@@ -3171,21 +3165,26 @@
+                  <action android:name="android.intent.action.BOOT_COMPLETED" />    
+                 </intent-filter>   
+         </receiver> 
++        <receiver android:name=".shutdown.Sunchip_Api" >
++              <intent-filter> 
++                 <action android:name="android.intent.action.sleep" />
++                 <action android:name="android.intent.action.wakeup" />
++                 <action android:name="android.intent.action.shutdown" />
++                 <action android:name="android.intent.action.reboot" />
++                 <action android:name="android.intent.action.soundswitch" />
++                 <action android:name="android.intent.action.backlight" />
++                 <action android:name="android.intent.action.setDhcp" />
++                 <action android:name="android.intent.action.setStatic" />
++                 <action android:name="android.intent.action.setdate" />
++                 <action android:name="android.intent.action.settime" />
++                 <action android:name="android.intent.action.settimezone" />
++                 <action android:name="android.intent.action.setbrightness" />
++                 <action android:name="android.intent.action.settimeout" />
++                 <action android:name="android.intent.action.setoritation" />
++                 <action android:name="android.intent.action.hidekeyboard" />
++                 <action android:name="android.intent.action.setvolume" />
++                 <action android:name="android.intent.action.setgpiolevel" />
++				  <action android:name="android.intent.action.installapk" />
++                </intent-filter>   
++         </receiver> 
+      <!--wlan proxy   -->
+        <receiver 
+
+
+diff --git a/res/xml/file_paths.xml b/res/xml/file_paths.xml
+index 294c0cb..bb5f500 100644
+--- a/res/xml/file_paths.xml
++++ b/res/xml/file_paths.xml
+@@ -16,5 +16,6 @@
+ 
+ <paths xmlns:android="http://schemas.android.com/apk/res/android">
+     <!-- Offer access to files under Context.getCacheDir() -->
++       <root-path name="root_path" path="."/>
+     <cache-path name="my_cache" />
+ </paths>
+ 
+ 
+ ------------------------------------------------device/rockchip/common/----------------------------------
+ diff --git a/init.connectivity.rc b/init.connectivity.rc
+index cfb3ffa..c4594f5 100755
+--- a/init.connectivity.rc
++++ b/init.connectivity.rc
+@@ -2,8 +2,10 @@
+ on boot
+ 
+ chmod 777 /sys/bus/platform/drivers/usb20_otg/force_usb_mode
++chmod 777 /sys/devices/platform/backlight/backlight/backlight/bl_power
++ chmod 777 /sys/class/backlight/backlight/bl_power
+ 
+
+ # for bluetooth
+     # change back to bluetooth from system
+     chown bluetooth net_bt_stack /data/misc/bluetooth

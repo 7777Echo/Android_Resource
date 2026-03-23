@@ -1,0 +1,87 @@
+
+ADB查找文件
+adb shell
+busybox find . -name xxxx.txt(文件名)
+
+adb shell wm density 160   设置系统DPI(build.prop中的ro.sf.lcd_density)
+
+adb shell input keyevent 4 adb模拟返回键
+
+adb shell settings get secure enabled_input_methods       获取默认输入法
+
+
+adb shell pm clear com.google.android.inputmethod.pinyin        清除指定包名apk的缓存数据
+
+adb shell am start -a android.intent.action.VIEW -d https://liulanmi.com/labs/core.html			可以通过adb命令输入，查看机器当前使用的webview版本
+
+
+adb shell am start -a android.intent.action.VIEW -d http://www.stackoverflow.com                启动浏览器进入指定网页
+
+adb 修改打开调试模式：
+adb shell settings put global adb_enabled 1	//打开关闭USB调试
+adb shell settings put Secure show_ime_with_hard_keyboard 1   //关闭打开物理键盘开关
+
+adb shell settings get System screen_off_timeout     //获取系统自动休眠时间
+
+指定网口ping网络：
+adb shell
+ping -I eth0 www.baidu.com
+ping -I eth1 www.baidu.com
+
+ADB启动应用
+adb shell am start -W -n com.android.launcher3/.Launcher
+adb shell am start -W -n com.android.launcher3/.uioverrides.QuickstepLauncher
+adb shell am start -W -n com.android.camera2/.CameraActivity
+adb shell am start -W -n com.android.settings/.Settings
+adb shell am start -W -n com.qruize.quad42.media.app/.activities.SplashScreenActivity
+
+adb shell am start -W -n com.softwinner.firelauncher/.v3_Launcher             //打开全志SDK Launcher
+
+根据以太网连接ADB
+
+如果机器连接不了adb，则连接以太网。
+打开doc命令框  输入  adb kill-server     adb connect 192.168.1.1(为以太网IP地址):5555
+提示连接成功后，adb remount  adb shell
+
+ADB查看系统使用空间
+adb shell
+dumpsys meminfo
+
+ADB拨打电话(Sim卡)
+
+radiooptions 8 18664985207
+
+
+adb命令大全:https://blog.csdn.net/nwpushuai/article/details/79340792
+
+
+
+修改DPI：
+adb shell
+wm density 320
+获取DPI：
+adb shell wm density
+
+adb发送广播：
+adb shell am broadcast -a com.outform.unhidebar
+adb shell am broadcast -a android.adw.intent.action.UPDATE
+
+
+
+shutdown -h now          linux命令:立即关机
+
+查看当前目录下所有文件夹内存大小：du -h --max-depth=1
+
+
+adb查看应用的OOM_ADJ等级
+adb shell
+ps或者top查看应用对应的PID
+cat /proc/3172/oom_adj           (3172为应用的PID)
+
+   
+获取特定系统的值:设置主要与设备的各种系统级行为相关
+adb shell settings get system <xxxxxx>
+获取特定安全设置的值:通常包含了一些敏感信息，比如用户隐私数据或设备安全相关的配置
+adb shell settings get secure <xxxxxx>
+获取特定全局设置的值：全局设置包含了多用户设置以及影响整个系统的配置。
+adb shell settings get global <xxxxxx>

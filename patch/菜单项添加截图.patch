@@ -1,0 +1,250 @@
+diff --git a/packages/SystemUI/res/drawable/ic_screenshot.xml b/packages/SystemUI/res/drawable/ic_screenshot.xml
+new file mode 100644
+index 0000000..d068654
+--- /dev/null
++++ b/packages/SystemUI/res/drawable/ic_screenshot.xml
+@@ -0,0 +1,15 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="1024"
++    android:viewportHeight="1024">
++  <path
++      android:pathData="M224.3,544.1h-0.5c-17.4,0 -31.7,14.2 -31.7,31.7v187.8c-0.1,1.2 -0.2,2.3 -0.2,3.5v0.5c0,6.1 1.7,11.8 4.7,16.6 5.5,9.3 15.7,15.5 27.2,15.5h0.5c1.7,0 3.4,-0.1 5,-0.4h186.5c17.4,0 31.7,-14.2 31.7,-31.7v-0.5c0,-17.4 -14.2,-31.7 -31.7,-31.7H256V575.8c0,-17.4 -14.2,-31.7 -31.7,-31.7zM767.9,446.9c0,17.4 14.2,31.7 31.7,31.7h0.5c17.4,0 31.7,-14.2 31.7,-31.7V259.8c0.2,-1.4 0.3,-2.8 0.3,-4.3v-0.5c0,-8.2 -3.2,-15.7 -8.3,-21.3 -5.8,-6.5 -14.3,-10.7 -23.7,-10.7h-0.5c-1.5,0 -2.9,0.1 -4.3,0.3H608.2c-17.4,0 -31.7,14.2 -31.7,31.7v0.5c0,17.4 14.2,31.7 31.7,31.7h159.7v159.7z"
++      android:fillColor="#4D4D4D"/>
++  <path
++      android:pathData="M638.9,896a32.2,32.1 0,1 0,64.4 0,32.2 32.1,0 1,0 -64.4,0Z"
++      android:fillColor="#4D4D4D"/>
++  <path
++      android:pathData="M832.4,98.2H192.2c-70.4,0 -128,57.6 -128,128v574.1c0,70.4 57.6,128 128,128h350v-0.3c17.8,0 32.2,-14.4 32.2,-32.1 0,-17.7 -14.4,-32.1 -32.2,-32.1H192c-35.2,0 -64,-28.8 -64,-64v-574c0,-35.2 28.8,-64 64,-64h641.1c35.2,0 64,28.8 64,64v574.1c0,35.2 -28.8,64 -64,64h-33.2c-17.8,0 -32.2,14.4 -32.2,32.1 0,17.7 14.4,32.1 32.2,32.1v0.2h32.4c70.4,0 128,-57.6 128,-128V226.2c0.1,-70.4 -57.5,-128 -127.9,-128z"
++      android:fillColor="#4D4D4D"/>
++</vector>
+diff --git a/packages/SystemUI/res/values/config.xml b/packages/SystemUI/res/values/config.xml
+index a374bd6..9b3f25c 100644
+--- a/packages/SystemUI/res/values/config.xml
++++ b/packages/SystemUI/res/values/config.xml
+@@ -109,7 +109,7 @@
+ 
+     <!-- The default tiles to display in QuickSettings -->
+     <string name="quick_settings_tiles_default" translatable="false">
+-        wifi,bt,dnd,flashlight,rotation,cell,airplane,cast
++        wifi,bt,screenshot,dnd,flashlight,rotation,cell,airplane,cast
+     </string>
+ 
+     <!-- The minimum number of tiles to display in QuickSettings -->
+@@ -117,7 +117,7 @@
+ 
+     <!-- Tiles native to System UI. Order should match "quick_settings_tiles_default" -->
+     <string name="quick_settings_tiles_stock" translatable="false">
+-        wifi,cell,battery,dnd,flashlight,rotation,bt,airplane,location,hotspot,inversion,saver,dark,work,cast,night
++        wifi,cell,screenshot,battery,dnd,flashlight,rotation,bt,airplane,location,hotspot,inversion,saver,dark,work,cast,night
+     </string>
+ 
+     <!-- The tiles to display in QuickSettings -->
+diff --git a/packages/SystemUI/res/values/strings.xml b/packages/SystemUI/res/values/strings.xml
+index 72c0ba8..4404205 100644
+--- a/packages/SystemUI/res/values/strings.xml
++++ b/packages/SystemUI/res/values/strings.xml
+@@ -2488,5 +2488,5 @@
+ 
+     <!-- Notification content text when switching to a default launcher that supports gesture navigation [CHAR LIMIT=NONE] -->
+     <string name="notification_content_gesture_nav_available">Go to Settings to update system navigation</string>
+-
++    <string name="quick_settings_screen_shot_label">Screen shot</string> <!--  快捷键名称         -->
+ </resources>
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
+index daaee4c..80775a5 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
+@@ -46,7 +46,7 @@ import com.android.systemui.qs.tiles.UserTile;
+ import com.android.systemui.qs.tiles.WifiTile;
+ import com.android.systemui.qs.tiles.WorkModeTile;
+ import com.android.systemui.util.leak.GarbageMonitor;
+-
++import com.android.systemui.qs.tiles.ScreenShotTile;
+ import javax.inject.Inject;
+ import javax.inject.Provider;
+ import javax.inject.Singleton;
+@@ -57,6 +57,7 @@ public class QSFactoryImpl implements QSFactory {
+     private static final String TAG = "QSFactory";
+ 
+     private final Provider<WifiTile> mWifiTileProvider;
++	private final Provider<ScreenShotTile> mScreenShotTileProvider;
+     private final Provider<BluetoothTile> mBluetoothTileProvider;
+     private final Provider<CellularTile> mCellularTileProvider;
+     private final Provider<DndTile> mDndTileProvider;
+@@ -79,7 +80,9 @@ public class QSFactoryImpl implements QSFactory {
+     private QSTileHost mHost;
+ 
+     @Inject
+-    public QSFactoryImpl(Provider<WifiTile> wifiTileProvider,
++    public QSFactoryImpl(
++	        Provider<WifiTile> wifiTileProvider,
++			Provider<ScreenShotTile> screenshotTileProvider,
+             Provider<BluetoothTile> bluetoothTileProvider,
+             Provider<CellularTile> cellularTileProvider,
+             Provider<DndTile> dndTileProvider,
+@@ -99,6 +102,7 @@ public class QSFactoryImpl implements QSFactory {
+             Provider<GarbageMonitor.MemoryTile> memoryTileProvider,
+             Provider<UiModeNightTile> uiModeNightTileProvider) {
+         mWifiTileProvider = wifiTileProvider;
++		mScreenShotTileProvider = screenshotTileProvider;
+         mBluetoothTileProvider = bluetoothTileProvider;
+         mCellularTileProvider = cellularTileProvider;
+         mDndTileProvider = dndTileProvider;
+@@ -136,6 +140,8 @@ public class QSFactoryImpl implements QSFactory {
+         switch (tileSpec) {
+             case "wifi":
+                 return mWifiTileProvider.get();
++			case "screenshot":	
++				return mScreenShotTileProvider.get();
+             case "bt":
+                 return mBluetoothTileProvider.get();
+             case "cell":
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/ScreenShotTile.java b/packages/SystemUI/src/com/android/systemui/qs/tiles/ScreenShotTile.java
+new file mode 100644
+index 0000000..228469c
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/ScreenShotTile.java
+@@ -0,0 +1,115 @@
++/*
++ * Copyright (C) 2014 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.systemui.qs.tiles;
++
++import android.content.Intent;
++import android.os.UserManager;
++import android.provider.Settings;
++import android.service.quicksettings.Tile;
++import android.widget.Switch;
++import android.util.Log;
++import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
++import com.android.systemui.R;
++import com.android.systemui.plugins.ActivityStarter;
++import com.android.systemui.plugins.qs.QSTile.BooleanState;
++import com.android.systemui.qs.QSHost;
++import com.android.systemui.qs.tileimpl.QSTileImpl;
++import com.android.systemui.statusbar.policy.KeyguardMonitor;
++import com.android.systemui.qs.GlobalSetting;
++import javax.inject.Inject;
++import android.provider.Settings.Global;
++import java.util.Timer;
++import java.util.TimerTask;
++/** Quick settings tile: Location **/
++public class ScreenShotTile extends QSTileImpl<BooleanState> {
++
++    private final Icon mIcon = ResourceIcon.get(R.drawable.ic_screenshot);
++    private final GlobalSetting mSetting;
++    @Inject
++    public ScreenShotTile(QSHost host,
++            KeyguardMonitor keyguardMonitor, ActivityStarter activityStarter) {
++        super(host);
++        mSetting = new GlobalSetting(mContext, mHandler, Global.AIRPLANE_MODE_ON) {
++            @Override
++            protected void handleValueChanged(int value) {
++                handleRefreshState(value);
++            }
++        };
++   }
++
++    @Override
++    public BooleanState newTileState() {
++        return new BooleanState();
++    }
++
++    Timer tExit = new Timer();
++	private void TimerScreenShot() {
++
++		tExit.schedule(new TimerTask() {
++			@Override
++			public void run() {
++				android.util.Log.d("FangZheng", "-------------TimerScreenShot sleep 1S to SCREENSHOT");
++				Intent intent=new Intent("android.intent.action.SCREENSHOT");
++				mContext.sendBroadcast(intent);
++			}
++		}, 300);
++
++	}
++
++    @Override
++    public void handleSetListening(boolean listening) {
++    }
++
++    @Override
++    public Intent getLongClickIntent() {
++        Intent intent_screenshot = new Intent();
++		intent_screenshot.setAction("com.android.settings.SHORTCUT");
++		intent_screenshot.addFlags(0x01000000);
++		mContext.startActivity(intent_screenshot);
++		return intent_screenshot;
++    }
++
++    @Override
++    protected void handleClick() {
++	    Intent intent_hideExpand=new Intent("android.intent.action.sunchip.hideExpand");
++		mContext.sendBroadcast(intent_hideExpand);
++		TimerScreenShot();
++       Log.d("FangZheng","--------screenshot--------");
++    }
++
++    @Override
++    public CharSequence getTileLabel() {
++        return mContext.getString(R.string.quick_settings_screen_shot_label);
++    }
++
++    @Override
++    protected void handleUpdateState(BooleanState state, Object arg) {
++        state.label = mContext.getString(R.string.quick_settings_screen_shot_label);
++        state.icon = mIcon;
++    }
++
++    @Override
++    public int getMetricsCategory() {
++        return MetricsEvent.QS_LOCATION;
++    }
++
++    @Override
++    protected String composeChangeAnnouncement() {
++        return null;
++    }
++
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java
+index ce71dab..e6474ec 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java
+@@ -629,8 +629,11 @@ public class StatusBar extends SystemUI implements DemoMode,
+                        createNavigationBar(result);
+                    }   
+                    
+-           }
+-       }
++           }else if(action.equals("android.intent.action.sunchip.hideExpand")){
++			    Log.d("Sunhao","-----StatusBar-->hideExpand-->");
++				makeExpandedInvisible();   
++                }
++	   }
+    };/*  end by HideStatusBar*/
+ 
+     private final Handler mMainThreadHandler = new Handler(Looper.getMainLooper());
+@@ -794,6 +797,7 @@ public class StatusBar extends SystemUI implements DemoMode,
+         IntentFilter filter1 = new IntentFilter();
+                filter1.addAction(HIDE_OUTFORM_SYSTEMBAR_ACTION);
+                filter1.addAction(UNHIDE_OUTFORM_SYSTEMBAR_ACTION);
++			   filter1.addAction("android.intent.action.sunchip.hideExpand");
+         mContext.registerReceiver(mBroadcastReceiver1, filter1);
+  
+         boolean hideflag=Settings.System.getInt(mContext.getContentResolver(),

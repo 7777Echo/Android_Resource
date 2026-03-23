@@ -1,0 +1,8 @@
+步骤1.
+packages/apps/Settings/src/com/android/settings/SettingsActivity.java中oncreate方法添加弹窗，通过系统属性判断是否添加
+
+步骤2.
+设计好弹窗Ui和密码等
+
+步骤3.
+相应的文件里面添加按钮选项，开启或者关闭该属性；

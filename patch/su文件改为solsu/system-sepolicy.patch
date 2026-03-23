@@ -1,0 +1,52 @@
+diff --git a/prebuilts/api/26.0/private/file_contexts b/prebuilts/api/26.0/private/file_contexts
+index 4485b95..ae88b14 100644
+--- a/prebuilts/api/26.0/private/file_contexts
++++ b/prebuilts/api/26.0/private/file_contexts
+@@ -225,7 +225,7 @@
+ /system/bin/mtpd	u:object_r:mtp_exec:s0
+ /system/bin/pppd	u:object_r:ppp_exec:s0
+ /system/bin/racoon	u:object_r:racoon_exec:s0
+-/system/xbin/su		u:object_r:su_exec:s0
++/system/xbin/solsu		u:object_r:su_exec:s0
+ /system/xbin/perfprofd  u:object_r:perfprofd_exec:s0
+ /system/bin/dnsmasq     u:object_r:dnsmasq_exec:s0
+ /system/bin/healthd     u:object_r:healthd_exec:s0
+diff --git a/prebuilts/api/27.0/private/file_contexts b/prebuilts/api/27.0/private/file_contexts
+index 5369758..b31f522 100644
+--- a/prebuilts/api/27.0/private/file_contexts
++++ b/prebuilts/api/27.0/private/file_contexts
+@@ -230,7 +230,7 @@
+ /system/bin/mtpd	u:object_r:mtp_exec:s0
+ /system/bin/pppd	u:object_r:ppp_exec:s0
+ /system/bin/racoon	u:object_r:racoon_exec:s0
+-/system/xbin/su		u:object_r:su_exec:s0
++/system/xbin/solsu		u:object_r:su_exec:s0
+ /system/xbin/perfprofd  u:object_r:perfprofd_exec:s0
+ /system/bin/dnsmasq     u:object_r:dnsmasq_exec:s0
+ /system/bin/healthd     u:object_r:healthd_exec:s0
+diff --git a/prebuilts/api/28.0/private/file_contexts b/prebuilts/api/28.0/private/file_contexts
+index 564e45c..fa902d6 100644
+--- a/prebuilts/api/28.0/private/file_contexts
++++ b/prebuilts/api/28.0/private/file_contexts
+@@ -242,7 +242,7 @@
+ /system/bin/mtpd	u:object_r:mtp_exec:s0
+ /system/bin/pppd	u:object_r:ppp_exec:s0
+ /system/bin/racoon	u:object_r:racoon_exec:s0
+-/system/xbin/su		u:object_r:su_exec:s0
++/system/xbin/solsu		u:object_r:su_exec:s0
+ /system/bin/perfprofd  u:object_r:perfprofd_exec:s0
+ /system/bin/dnsmasq     u:object_r:dnsmasq_exec:s0
+ /system/bin/healthd     u:object_r:healthd_exec:s0
+diff --git a/private/file_contexts b/private/file_contexts
+index 564e45c..fa902d6 100644
+--- a/private/file_contexts
++++ b/private/file_contexts
+@@ -242,7 +242,7 @@
+ /system/bin/mtpd	u:object_r:mtp_exec:s0
+ /system/bin/pppd	u:object_r:ppp_exec:s0
+ /system/bin/racoon	u:object_r:racoon_exec:s0
+-/system/xbin/su		u:object_r:su_exec:s0
++/system/xbin/solsu		u:object_r:su_exec:s0
+ /system/bin/perfprofd  u:object_r:perfprofd_exec:s0
+ /system/bin/dnsmasq     u:object_r:dnsmasq_exec:s0
+ /system/bin/healthd     u:object_r:healthd_exec:s0

@@ -1,0 +1,18 @@
+diff --git a/device.mk b/device.mk
+index be2cb2c..bff8f8e 100755
+--- a/device.mk
++++ b/device.mk
+@@ -758,3 +758,12 @@ endif
+ #public.libraries.txt
+ PRODUCT_COPY_FILES += \
+ 	device/rockchip/common/public.libraries.vendor.txt:$(TARGET_COPY_OUT_VENDOR)/etc/public.libraries.txt
++	
++#	
++#PRODUCT_COPY_FILES +=device/rockchip/common/bootvideo/bootanimation.ts:system/media/bootanimation.ts
++#
++#PRODUCT_PROPERTY_OVERRIDES += \
++#        persist.sys.bootvideo.enable=true \
++#        persist.sys.bootvideo.showtime=-2 
++#		
++#		
+\ No newline at end of file

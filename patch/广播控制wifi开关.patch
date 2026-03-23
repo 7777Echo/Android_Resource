@@ -1,0 +1,98 @@
+diff --git a/api/current.txt b/api/current.txt
+index 8c648cb..e37bf02 100644
+--- a/api/current.txt
++++ b/api/current.txt
+@@ -38961,6 +38961,7 @@ package android.provider {
+     field public static final String DTMF_TONE_WHEN_DIALING = "dtmf_tone";
+     field public static final String END_BUTTON_BEHAVIOR = "end_button_behavior";
+     field public static final String FONT_SCALE = "font_scale";
++    field public static final String FZ_WIFI_SWITCH = "wifi switch";
+     field public static final String HAPTIC_FEEDBACK_ENABLED = "haptic_feedback_enabled";
+     field @Deprecated public static final String HTTP_PROXY = "http_proxy";
+     field @Deprecated public static final String INSTALL_NON_MARKET_APPS = "install_non_market_apps";
+diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
+index 12a5b69..f69260f 100644
+--- a/core/java/android/provider/Settings.java
++++ b/core/java/android/provider/Settings.java
+@@ -3541,6 +3541,14 @@ public final class Settings {
+         */
+         public static final String SYSTEMBAR_SHOW = "hide the statusbar";
+ 
++
++       /**
++        * wifi switch
++        *add by fz
++        */
++
++        public static final String FZ_WIFI_SWITCH="wifi switch";
++
+         /**
+          * Control whether to enable automatic brightness mode.
+          */
+diff --git a/packages/SettingsProvider/res/values/defaults.xml b/packages/SettingsProvider/res/values/defaults.xml
+index dca3cea..067b8cf 100644
+--- a/packages/SettingsProvider/res/values/defaults.xml
++++ b/packages/SettingsProvider/res/values/defaults.xml
+@@ -17,6 +17,7 @@
+  */
+ -->
+ <resources>
++    <bool name="def_wifi_state">true</bool>
+ 	<integer name="def_statusbar_value">0</integer>
+     <bool name="def_dim_screen">true</bool>
+     <integer name="def_screen_off_timeout">2147483647</integer>
+diff --git a/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java b/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+index 8a7b9c8..ea6ff33 100644
+--- a/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
++++ b/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+@@ -2267,7 +2267,8 @@ class DatabaseHelper extends SQLiteOpenHelper {
+                     R.bool.def_dim_screen);
+             loadIntegerSetting(stmt, Settings.System.SCREEN_OFF_TIMEOUT,
+                     R.integer.def_screen_off_timeout);
+-
++            // set wifi switch add by fz 
++			loadBooleanSetting(stmt, Settings.System.FZ_WIFI_SWITCH,R.bool.def_wifi_state);
+             // Set default cdma DTMF type
+             loadSetting(stmt, Settings.System.DTMF_TONE_TYPE_WHEN_DIALING, 0);
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java
+index e6474ec..1402290 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java
+@@ -247,6 +247,7 @@ import java.io.FileOutputStream;
+ import java.io.FileReader;
+ import java.io.IOException;
+ import java.io.FileWriter;
++import android.net.wifi.WifiManager;
+ public class StatusBar extends SystemUI implements DemoMode,
+         ActivityStarter, OnUnlockMethodChangedListener,
+         OnHeadsUpChangedListener, CommandQueue.Callbacks, ZenModeController.Callback,
+@@ -632,7 +633,19 @@ public class StatusBar extends SystemUI implements DemoMode,
+            }else if(action.equals("android.intent.action.sunchip.hideExpand")){
+ 			    Log.d("Sunhao","-----StatusBar-->hideExpand-->");
+ 				makeExpandedInvisible();   
+-                }
++           }else if(action.equals("android.intent.fz.action.wifi")){//wifi点击开关互换
++					boolean wifi_state=Settings.System.getInt(context.getContentResolver(),Settings.System.FZ_WIFI_SWITCH,0)==1;
++					if(wifi_state){
++						WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE); 
++			            wifiManager.setWifiEnabled(true);
++						Settings.System.putInt(context.getContentResolver(),Settings.System.FZ_WIFI_SWITCH,0);
++					}
++					else{
++						WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE); 
++			            wifiManager.setWifiEnabled(false);
++						Settings.System.putInt(context.getContentResolver(),Settings.System.FZ_WIFI_SWITCH,1);					
++					}
++				}
+ 	   }
+    };/*  end by HideStatusBar*/
+ 
+@@ -798,6 +811,7 @@ public class StatusBar extends SystemUI implements DemoMode,
+                filter1.addAction(HIDE_OUTFORM_SYSTEMBAR_ACTION);
+                filter1.addAction(UNHIDE_OUTFORM_SYSTEMBAR_ACTION);
+ 			   filter1.addAction("android.intent.action.sunchip.hideExpand");
++			   filter1.addAction("android.intent.fz.action.wifi");
+         mContext.registerReceiver(mBroadcastReceiver1, filter1);
+  
+         boolean hideflag=Settings.System.getInt(mContext.getContentResolver(),

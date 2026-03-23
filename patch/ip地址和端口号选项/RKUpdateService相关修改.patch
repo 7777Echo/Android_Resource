@@ -1,0 +1,105 @@
+diff --git a/src/android/rockchip/update/service/FirmwareUpdatingActivity.java b/src/android/rockchip/update/service/FirmwareUpdatingActivity.java
+index e4994c2..2d6ebed 100755
+--- a/src/android/rockchip/update/service/FirmwareUpdatingActivity.java
++++ b/src/android/rockchip/update/service/FirmwareUpdatingActivity.java
+@@ -64,12 +64,15 @@ public class FirmwareUpdatingActivity extends Activity {
+         super.onCreate(savedInstanceState);
+ 
+         mContext = this;
++		//去掉确认弹窗
++		/*
+         requestWindowFeature(Window.FEATURE_LEFT_ICON);
+         setContentView(R.layout.notify_dialog);
+         setFinishOnTouchOutside(false);
+         getWindow().setFeatureDrawableResource(Window.FEATURE_LEFT_ICON, android.R.drawable.ic_dialog_alert);
+         setTitle(getString(R.string.updating_title));
+-
++        */
++		
+         Bundle extr = getIntent().getExtras();
+         mImageFilePath = extr.getString(RKUpdateService.EXTRA_IMAGE_PATH);
+         String tempPath = mImageFilePath;
+@@ -91,7 +94,7 @@ public class FirmwareUpdatingActivity extends Activity {
+         String messageFormat = getString(R.string.updating_message_formate);
+         sFormatBuilder.setLength(0);
+         sFormatter.format(messageFormat, mImageFilePath);
+-
++        /*
+         TextView txt = (TextView) this.findViewById(R.id.notify);
+         txt.setText(sFormatBuilder.toString());
+ 
+@@ -118,7 +121,14 @@ public class FirmwareUpdatingActivity extends Activity {
+                 finish();
+             }
+         });
+-
++        */
++		//oncreate中添加确认升级事件
++		Intent intent = new Intent(mContext, UpdateAndRebootActivity.class);
++        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
++        intent.putExtra(RKUpdateService.EXTRA_IMAGE_PATH, mImageFilePath);
++        startActivity(intent);
++		
++		
+         IntentFilter filter = new IntentFilter();
+         filter.addAction(Intent.ACTION_MEDIA_UNMOUNTED);
+         filter.addDataScheme("file");
+diff --git a/src/android/rockchip/update/service/OtaUpdateNotifyActivity.java b/src/android/rockchip/update/service/OtaUpdateNotifyActivity.java
+index 84ad5d2..9fe98cd 100755
+--- a/src/android/rockchip/update/service/OtaUpdateNotifyActivity.java
++++ b/src/android/rockchip/update/service/OtaUpdateNotifyActivity.java
+@@ -99,7 +99,18 @@ public class OtaUpdateNotifyActivity extends Activity {
+     			finish();
+ 			}
+ 		});
+-		
++               android.util.Log.d("hulk","------OtaUpdateNotifyActivity-->aotu download-->mOtaPackageName=="+mOtaPackageName);
++               // hulk 发现服务器有版本OTA包自动下载。不用提示用户是否下载.从onclick事件获取方法
++               Intent intent = new Intent(mContext, PackageDownloadActivity.class);
++               intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
++               intent.putExtra("uri", mRemoteURI);
++               intent.putExtra("OtaPackageLength", mOtaPackageLength);
++               intent.putExtra("OtaPackageName", "update.zip");
++               intent.putExtra("OtaPackageVersion", mOtaPackageVersion);
++               intent.putExtra("SystemVersion", mSystemVersion);
++               mContext.startActivity(intent);
++               IsChoseOK = true;
++               finish();	
+ 		btn_cancel.setOnClickListener(new View.OnClickListener() {
+ 			
+ 			public void onClick(View v) {
+diff --git a/src/android/rockchip/update/service/PackageDownloadActivity.java b/src/android/rockchip/update/service/PackageDownloadActivity.java
+index 32acbc9..3da525b 100755
+--- a/src/android/rockchip/update/service/PackageDownloadActivity.java
++++ b/src/android/rockchip/update/service/PackageDownloadActivity.java
+@@ -267,6 +267,16 @@ public class PackageDownloadActivity extends Activity {
+ 					mBtnControl.setFocusable(true);
+ 					mBtnCancel.setClickable(true);
+ 					mBtnCancel.setFocusable(true);
++					//hulk 下载服务器OTA包完成后自动升级，等待用户主动调用升级接口
++                    android.util.Log.d("hulk","--------PackageDownloadActivity-->DownLoad Completed!!!");
++					
++					//android.util.Log.d("hulk", "---RKUpdateService-->Adw_Update-->mImageFilePath========"+mImageFilePath);
++                   Intent adwupdate = new Intent(mContext, UpdateAndRebootActivity.class);
++                   adwupdate.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
++                   adwupdate.putExtra(RKUpdateService.EXTRA_IMAGE_PATH, RKUpdateService.FLASH_ROOT + "/" + "update.zip");
++                   startActivity(adwupdate);
++
++					
+ 					Intent intent = new Intent();
+ 		            intent.setClass(mContext, UpdateAndRebootActivity.class);
+ 		            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+diff --git a/src/android/rockchip/update/service/RKUpdateService.java b/src/android/rockchip/update/service/RKUpdateService.java
+index 28b198a..88e7e0f 100755
+--- a/src/android/rockchip/update/service/RKUpdateService.java
++++ b/src/android/rockchip/update/service/RKUpdateService.java
+@@ -656,7 +656,8 @@ public class RKUpdateService extends Service {
+ 	}
+ 
+ 	public static String getRemoteHost() {
+-		String remoteHost = SystemProperties.get("ro.product.ota.host");
++		//修改ota升级地址
++		String remoteHost = SystemProperties.get("persist.product.ota.udads");
+ 		if (remoteHost == null || remoteHost.length() == 0) {
+ 			remoteHost = "172.16.14.202:2300";
+ 		}

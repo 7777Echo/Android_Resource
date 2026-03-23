@@ -1,0 +1,255 @@
+commit 9579695ae665e11f4f7bbf7332a93ec918812a62
+Author: zzj <997618843@qq.com>
+Date:   Wed Apr 10 09:58:56 2024 +0800
+
+    FangZheng:ip
+    
+    Change-Id: I4f51dfd4d779afb306886de3945c6ed94b82c18f
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 96a31c1..ba1f7d0 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -3392,11 +3392,9 @@
+            </intent-filter>
+         </receiver>
+ 
+     <receiver android:name=".shutdown.Sunchip_Api" >
+           <intent-filter> 
+              <action android:name="android.intent.action.sleep" />
+              <action android:name="android.intent.action.wakeup" />
+              <action android:name="android.intent.action.shutdown" />
+@@ -3417,6 +3415,9 @@
+                         <action android:name="android.intent.action.installapk" />
+             </intent-filter>   
+      </receiver>
+
++        <activity android:name="com.android.settings.IpAndPort"></activity>
+     </application>
+ </manifest>
+diff --git a/res/values-zh-rCN/strings.xml b/res/values-zh-rCN/strings.xml
+index 1609b8a..19944ed 100644
+--- a/res/values-zh-rCN/strings.xml
++++ b/res/values-zh-rCN/strings.xml
+@@ -4695,4 +4695,8 @@
+     <string name="confirm_dialog_title">保存确认</string>
+     <string name="confirm_dialog_message">将会取消</string>
+ 	<string name="bootappstr">开机自启应用</string>
++	<string name="ip_port_settings_title">IP地址和端口号设置</string>
++	<string name="fz_ip">IP地址：</string>
++	<string name="fz_port">端口号：</string>
++	<string name="fz_commit">确定</string>
+ </resources>
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index 26d8826..d50d8a9 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -11501,5 +11501,8 @@
+     <string name="confirm_dialog_title">Save Confirm</string>
+     <string name="confirm_dialog_message">Will cancel it</string>
+ 	<string name="bootappstr">Boot the application</string>
+-
++    <string name="ip_port_settings_title">ip_port_settings</string>
++    <string name="fz_ip">IP Adress:</string>
++	<string name="fz_port">PORT:</string>
++	<string name="fz_commit">commit</string>
+ </resources>
+diff --git a/res/xml/accessibility_settings.xml b/res/xml/accessibility_settings.xml
+index bee5b93..a0ccdb2 100644
+--- a/res/xml/accessibility_settings.xml
++++ b/res/xml/accessibility_settings.xml
+@@ -80,6 +80,16 @@
+                           />
+           </PreferenceScreen>
+ 
++        <PreferenceScreen
++                          android:key="ip_port_adw"
++                          android:title="@string/ip_port_settings_title"
++                          android:persistent="false">
++                          <intent
++                              android:action="android.intent.action.MAIN"
++                              android:targetPackage="com.android.settings"
++                              android:targetClass="com.android.settings.IpAndPort"
++                          />
++          </PreferenceScreen>
+ 
+         <SwitchPreference
+                 android:key="toggle_large_pointer_icon"
+diff --git a/res/xml/ip_and_port.xml b/res/xml/ip_and_port.xml
+new file mode 100644
+index 0000000..acca29a
+--- /dev/null
++++ b/res/xml/ip_and_port.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout 
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:tools="http://schemas.android.com/tools"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent"
++    android:orientation="vertical">
++
++<TextView 
++         android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:text="@string/fz_ip"  /> 
++		
++<EditText
++        android:id="@+id/my_fz_ip"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content" />
++    
++
++<TextView 
++          android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:text="@string/fz_port"  />      
++		
++<EditText
++           android:id="@+id/my_fz_port"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"/>  
++        
++
++ <Button 
++     android:id="@+id/my_fz_commit"
++     android:layout_width="match_parent"
++     android:layout_height="wrap_content"
++     android:text="@string/fz_commit"/>    
++    
++
++</LinearLayout>
++
++
+diff --git a/src/com/android/settings/IpAndPort.java b/src/com/android/settings/IpAndPort.java
+new file mode 100644
+index 0000000..495b88c
+--- /dev/null
++++ b/src/com/android/settings/IpAndPort.java
+@@ -0,0 +1,125 @@
++/*
++ * Copyright (C) 2007 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings;
++
++import android.app.Activity;
++import android.os.Bundle;
++import com.android.settings.R;
++import android.text.InputType;
++import android.util.Log;
++import android.view.View;
++import android.view.View.OnClickListener;
++import android.widget.Button;
++import android.widget.EditText;
++import android.widget.Toast;
++import android.content.Intent;
++import android.os.SystemProperties;
++import android.content.SharedPreferences;
++import android.os.PowerManager;
++import android.os.SystemClock;
++import android.content.Context;
++public class IpAndPort extends Activity {
++
++	private Button   btn_commit;
++	private EditText  edit_fz_ip,edit_fz_port;
++	private SharedPreferences pref; 
++    private SharedPreferences.Editor editor;
++	private Context mcontext;
++
++    @Override
++    protected void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        setContentView(R.xml.ip_and_port);
++        pref = getSharedPreferences("data", MODE_PRIVATE);
++        btn_commit = (Button)findViewById(R.id.my_fz_commit);
++        edit_fz_ip = (EditText)findViewById(R.id.my_fz_ip);
++        edit_fz_port = (EditText)findViewById(R.id.my_fz_port);
++      
++        edit_fz_ip.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
++        edit_fz_port.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_CLASS_NUMBER);
++   
++        btn_commit.setOnClickListener(l);
++		String ips = pref.getString("ip",""); 
++        String ports = pref.getString("port",""); 
++        edit_fz_ip.setText(ips); 
++        edit_fz_port.setText(ports);	
++    }
++    
++	@Override
++	protected void onResume() {
++		// TODO Auto-generated method stub
++		super.onResume();
++	}
++	public IpAndPort() {
++       
++    }
++	
++	 public IpAndPort(Context context) {
++        super();
++		mcontext=context;
++    }
++	
++	/*
++	 * 点击事件
++	 */
++	OnClickListener l =new OnClickListener() {
++		
++		@Override
++		public void onClick(View arg0) {
++			// TODO Auto-generated method stub
++			String sip,sport;
++            sip=edit_fz_ip.getText().toString();
++    	    sport=edit_fz_port.getText().toString();
++			if(!sip.equals("")&&!sport.equals(""))
++			modifypas();
++		    else
++			Toast.makeText(IpAndPort.this, "请输入完整",Toast.LENGTH_SHORT ).show();
++		}
++	};
++	
++	
++	/*
++	 * 设置ip地址和端口号
++	 */
++    public void modifypas(){
++    	String sip,sport;
++        sip=edit_fz_ip.getText().toString();
++    	sport=edit_fz_port.getText().toString();	
++		SetIPaddressAndPoss(sip,sport);
++		
++		editor = getSharedPreferences("data",MODE_PRIVATE).edit(); 
++        editor.putString("ip", sip); 
++        editor.putString("port", sport);
++		editor.apply();
++
++        Toast.makeText(IpAndPort.this, " !!!",Toast.LENGTH_SHORT ).show();
++		SystemClock.sleep(100);
++		//重启
++          PowerManager pManager = (PowerManager)getSystemService(Context.POWER_SERVICE);
++		  pManager.reboot("");
++    	}
++    	
++       public void SetIPaddressAndPoss(String ipaddress,String port){
++               Log.d("FangZheng","----------SetIPaddressAndPoss !!!");
++               SystemProperties.set("persist.product.ota.hostname",ipaddress);
++               SystemProperties.set("persist.product.ota.port",port);
++               String remoteHost = ipaddress + ":" + port;
++               SystemProperties.set("persist.product.ota.udads",remoteHost);
++       }
++      	
++		
++    }
+\ No newline at end of file

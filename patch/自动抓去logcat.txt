@@ -1,0 +1,2 @@
+adb logcat -v time >D:\log.txt                    //抓去上层log
+adb shell dmesg >D:\kernel-log.txt                //抓取内核log

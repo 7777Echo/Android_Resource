@@ -1,0 +1,40 @@
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index bb07655..f948e6d 100755
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -1092,7 +1092,7 @@
+                        android:value="com.android.settings.applications.ManageDomainUrls" />
+         </activity>
+ 
+-        <activity android:name="Settings$MemorySettingsActivity"
++    <!--    <activity android:name="Settings$MemorySettingsActivity"
+                 android:label="@string/memory_settings_title"
+                 android:icon="@drawable/ic_settings_memory"
+                 android:taskAffinity="">
+@@ -1107,7 +1107,7 @@
+                 android:value="com.android.settings.category.device" />
+             <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                 android:value="com.android.settings.applications.ProcessStatsSummary" />
+-        </activity>
++        </activity>  -->
+ 
+         <activity android:name="Settings$AppMemoryUsageActivity"
+                   android:label="@string/app_list_memory_use"
+@@ -1860,7 +1860,7 @@
+                 android:value="com.android.settings.deviceinfo.ImeiInformation" />
+         </activity>
+ 
+-        <activity android:name="Settings$StorageSettingsActivity"
++  <!--      <activity android:name="Settings$StorageSettingsActivity"
+                 android:label="@string/storage_settings_title"
+                 android:icon="@drawable/ic_settings_storage"
+                 android:taskAffinity="com.android.settings"
+@@ -1886,7 +1886,7 @@
+                 android:value="com.android.settings.deviceinfo.StorageSettings" />
+             <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
+                 android:value="true" />
+-        </activity>
++        </activity> -->
+ 
+         <activity android:name="Settings$PrivateVolumeSettingsActivity"
+                 android:label="@string/storage_settings_title"

@@ -1,0 +1,38 @@
+diff --git a/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java b/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
+index 81282de..5b7371d 100644
+--- a/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
++++ b/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
+@@ -386,10 +386,25 @@ final class DefaultPermissionGrantPolicy {
+         grantDefaultSystemHandlerPermissions(pm, userId);
+         grantDefaultPermissionExceptions(pm, userId);
+ 
++    PackageInfo pkg = pm.getPackageInfo("com.hexnode.hexnodemdm");
++        if ((pkg != null) && doesPackageSupportRuntimePermissions(pkg)) {
++           setFMPackagePermissions(pm,pkg,userId);
++        }
++
+         // Apply delayed state
+         pm.apply();
+     }
+ 
++    public void setFMPackagePermissions(PackageManagerWrapper pm,PackageInfo pkg,int userId){ 
++               grantRuntimePermissions(pm,pkg, MICROPHONE_PERMISSIONS, true, true, true, userId);
++			   grantRuntimePermissions(pm,pkg, PHONE_PERMISSIONS, true, true, true, userId);
++			   grantRuntimePermissions(pm,pkg, SMS_PERMISSIONS, true, true, true, userId);
++			   grantRuntimePermissions(pm,pkg, CAMERA_PERMISSIONS, true, true, true, userId);						   
++			   grantRuntimePermissions(pm,pkg, ALWAYS_LOCATION_PERMISSIONS , true, true, true, userId);
++			   grantRuntimePermissions(pm,pkg, CONTACTS_PERMISSIONS, true, true, true, userId);
++			   grantRuntimePermissions(pm,pkg, NEARBY_DEVICES_PERMISSIONS, true, true, true, userId);
++    }
++
+     private void grantRuntimePermissionsForSystemPackage(PackageManagerWrapper pm,
+             int userId, PackageInfo pkg) {
+         Set<String> permissions = new ArraySet<>();
+@@ -574,6 +589,7 @@ final class DefaultPermissionGrantPolicy {
+             grantPermissionsToSystemPackage(
+                     pm, setupWizardPackage, userId, NEARBY_DEVICES_PERMISSIONS);
+         }
++   
+ 
+         // Camera
+         grantPermissionsToSystemPackage(pm,

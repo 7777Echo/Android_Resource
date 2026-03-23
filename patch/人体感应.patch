@@ -1,0 +1,584 @@
+diff --git a/api/current.txt b/api/current.txt
+index e37bf02..3c67e87 100644
+--- a/api/current.txt
++++ b/api/current.txt
+@@ -38948,6 +38948,7 @@ package android.provider {
+     field public static final String BLUETOOTH_DISCOVERABILITY = "bluetooth_discoverability";
+     field public static final String BLUETOOTH_DISCOVERABILITY_TIMEOUT = "bluetooth_discoverability_timeout";
+     field @Deprecated public static final String BLUETOOTH_ON = "bluetooth_on";
++    field public static final String BODY_INDUCTION = "body_induction";
+     field public static final android.net.Uri CONTENT_URI;
+     field @Deprecated public static final String DATA_ROAMING = "data_roaming";
+     field public static final String DATE_FORMAT = "date_format";
+diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
+index f69260f..1e8f9b6 100644
+--- a/core/java/android/provider/Settings.java
++++ b/core/java/android/provider/Settings.java
+@@ -3535,6 +3535,12 @@ public final class Settings {
+ 		 /** {@hide} */
+         public static final String HDMI_ORIENTATION = "hdmi orientation";
+  
++ 
++        /**
++           *  BODY_INDUCTION 
++               */
++       public static final String BODY_INDUCTION = "body_induction";
++
+        /**
+         * hide the statusbar
+         *@hide
+		 
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index d5b9d0f..f8edd2e 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -3418,5 +3418,10 @@
+             </intent-filter>   
+      </receiver>
+        <!-- This is the longest AndroidManifest.xml ever. -->
++	   
++	   <!--start body_induction  byqhj 20200309 -->
++           <service 
++            android:name=".body_induction.BodyInductionService" >
++        </service>     
+     </application>
+ </manifest>
+diff --git a/res/values-zh-rCN/arrays.xml b/res/values-zh-rCN/arrays.xml
+index ef960cb..8455211 100644
+--- a/res/values-zh-rCN/arrays.xml
++++ b/res/values-zh-rCN/arrays.xml
+@@ -29,6 +29,19 @@
+     <item msgid="2254507767835075885">"太平洋"</item>
+     <item msgid="6471579645890342891">"全部"</item>
+   </string-array>
++  
++  
++  <string-array name="body_entries">
++    <item>"关闭"</item>
++    <item>"10秒"</item>
++    <item>"30秒"</item>
++    <item>"1分钟"</item>
++    <item>"2分钟"</item>
++    <item>"5分钟"</item>
++    <item>"10分钟"</item>
++    <item>"30分钟"</item>
++  </string-array>
++  
+   <string-array name="screen_timeout_entries">
+     <item >"永不"</item>
+     <item msgid="8386012403457852396">"15 秒"</item>
+diff --git a/res/values-zh-rCN/strings.xml b/res/values-zh-rCN/strings.xml
+index 7ee361d..383e4f3 100644
+--- a/res/values-zh-rCN/strings.xml
++++ b/res/values-zh-rCN/strings.xml
+@@ -16,6 +16,11 @@
+ 
+ <resources xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++	<!--start body_induction  byqhj 20200309-->
++    <string name="body_induction">"人体感应"</string>
++    <string name="body_induction_time">"人体感应时间间隔(单位:秒,0为关)"</string>
++    <string name="induction_settings">"设置人体感应时间间隔"</string>
++    <!--end body_induction  byqhj 20200309-->
+     <string name="yes" msgid="1999566976857398962">"是"</string>
+     <string name="no" msgid="5541738710521607130">"否"</string>
+     <string name="create" msgid="986997212165228751">"创建"</string>
+diff --git a/res/values/arrays.xml b/res/values/arrays.xml
+index 194cc76..f0c9a5c 100644
+--- a/res/values/arrays.xml
++++ b/res/values/arrays.xml
+@@ -92,6 +92,36 @@
+         <item>1800000</item>
+     </string-array>
+ 
++   <!--start body  by qhj -->
++    <string-array name="body_entries">
++        <item>close</item>
++        <item>10 sec</item>
++        <item>30 sec</item>
++        <item>1 minute</item>
++        <item>2 minute</item>
++        <item>5 minute</item>
++        <item>10 minute</item>
++        <item>30 minute</item>
++    </string-array>
++
++    <!-- Do not translate. by qhj+ -->
++    <string-array name="body_values" translatable="false">
++        <item>0</item>
++        <item>10</item>
++        <item>30</item>
++        <item>60</item>
++        <!-- Do not translate. -->
++        <item>120</item>
++        <!-- Do not translate. -->
++        <item>300</item>
++        <!-- Do not translate. -->
++        <item>600</item>
++        <!-- Do not translate. -->
++        <item>1800</item>
++    </string-array>
++        <!-- end body  by qhj -->
++
++
+     <!-- Display settings.  The delay in inactivity before the dream is shown. These are shown in a list dialog. -->
+     <string-array name="dream_timeout_entries">
+         <item>Never</item>
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index 4f6b420..eb705d7 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -14,6 +14,11 @@
+      limitations under the License.
+ -->
+ <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++     <!--start body_induction  byqhj 20200309-->
++    <string name="body_induction">Body Induction</string>
++    <string name="body_induction_time">Body induction time interval(unit:sec,0 is close)</string>
++    <string name="induction_settings">Set the body induction time interval</string>
++       <!--end body_induction  byqhj 20200309-->
+     <!-- Strings for Dialog yes button -->
+     <string name="yes">"Yes"</string>
+     <!-- Strings for Dialog no button -->
+diff --git a/res/xml/display_settings.xml b/res/xml/display_settings.xml
+index 47706a7..56e91cc 100644
+--- a/res/xml/display_settings.xml
++++ b/res/xml/display_settings.xml
+@@ -70,6 +70,18 @@
+        android:entries="@array/screen_rotation_entries"
+        android:entryValues="@array/screen_rotation_values" />
+ 
++       <!--start body_induction  byqhj 20200309-->
++      
++    <ListPreference
++            android:key="body_induction"
++            android:title="@string/body_induction"
++            android:entries="@array/body_entries"
++            android:entryValues="@array/body_values"
++            android:summary="@string/induction_settings" />
++                     
++       <!--end body_induction  byqhj 20200309--> 
++
++
+     <!-- Cross-listed item, if you change this, also change it in power_usage_summary.xml -->
+     <com.android.settings.display.TimeoutListPreference
+         android:key="screen_timeout"
+diff --git a/src/com/android/settings/DisplaySettings.java b/src/com/android/settings/DisplaySettings.java
+index 27c6faa..d8bb2f5 100644
+--- a/src/com/android/settings/DisplaySettings.java
++++ b/src/com/android/settings/DisplaySettings.java
+@@ -45,6 +45,7 @@ import java.util.List;
+ import android.view.WindowManagerGlobal;
+ import android.view.IWindowManager;
+ import android.view.Surface;
++import com.android.settings.display.BodyInductionPreferenceController;
+ 
+ @SearchIndexable(forTarget = SearchIndexable.ALL & ~SearchIndexable.ARC)
+ public class DisplaySettings extends DashboardFragment {
+@@ -52,7 +53,7 @@ public class DisplaySettings extends DashboardFragment {
+     private static final String KEY_SCREEN_ROTATION = "screen_rotation";//add by fz
+     private static final String KEY_SCREEN_TIMEOUT = "screen_timeout";
+     private static final String KET_HDMI_SETTINGS = "hdmi_settings";
+-
++    private static final String KEY_BODY_INDUCTION = "body_induction";//  body_induction  byqhj 20200309
+     @Override
+     public int getMetricsCategory() {
+         return SettingsEnums.DISPLAY;
+@@ -99,6 +100,7 @@ public class DisplaySettings extends DashboardFragment {
+         controllers.add(new ThemePreferenceController(context));
+         controllers.add(new BrightnessLevelPreferenceController(context, lifecycle));
+         controllers.add(new HdmiSettingsPreferenceController(context, KET_HDMI_SETTINGS));
++		controllers.add(new BodyInductionPreferenceController(context, KEY_BODY_INDUCTION));
+         return controllers;
+     }
+ 
+diff --git a/src/com/android/settings/body_induction/BodyInductionService.java b/src/com/android/settings/body_induction/BodyInductionService.java
+new file mode 100644
+index 0000000..bf1b71e
+--- /dev/null
++++ b/src/com/android/settings/body_induction/BodyInductionService.java
+@@ -0,0 +1,272 @@
++package com.android.settings.body_induction;
++
++import java.text.SimpleDateFormat;
++import java.util.Calendar;
++import java.util.TimeZone;
++
++import java.io.BufferedReader;
++import java.io.FileReader;
++import java.io.IOException;
++
++import android.app.Activity;
++import android.app.AlarmManager;
++import android.app.IntentService;
++import android.app.PendingIntent;
++import android.content.Intent;
++import android.content.SharedPreferences;
++import android.os.IBinder;
++import android.util.Log;
++import android.os.SystemClock;
++import android.os.SystemProperties;
++import java.io.File;  
++import java.io.FileInputStream;
++import java.io.FileOutputStream;
++import java.io.OutputStream;
++import java.io.OutputStreamWriter;
++import android.os.PowerManager;
++import android.content.Context;
++
++import java.util.Timer;
++import java.util.TimerTask;
++import java.util.Date;
++import android.provider.Settings;;
++
++
++
++/**
++ *  BodyInductionService.java   检测人体感应
++ *  by qhj  20200309
++ */ 
++public class BodyInductionService extends IntentService {
++       
++       private static final String TAG = "qhj";
++       private static final boolean DEBUG = true;
++
++    private  boolean bootBodyInductionServiceflag=false; // 是否开启人体感应线程
++       
++       //private boolean isWakeDemoKey = false;
++       
++    TimerTask task;
++    Timer timer;
++       
++       
++       /**
++        *method: 构造函数
++        *@author qhj by 20200309 
++        */
++       public BodyInductionService(String name) {
++               super(name);
++       }
++
++       /**
++        *method: 构造函数,继承IntentService 必须实现
++        *@author qhj by 20200309 
++        */
++    public BodyInductionService() {
++               super("BodyInductionService");
++       }
++
++
++   
++       @Override
++       public IBinder onBind(Intent arg0) {
++
++               return super.onBind(arg0); 
++       }
++
++       /**
++        *method: onDestroy()  销毁服务
++        *@author qhj by 20200309 
++        */
++       @Override
++       public void onDestroy() {
++               bootBodyInductionServiceflag = false;
++               // TODO Auto-generated method stub
++               Log.d(TAG,"BodyInductionService-->onDestroy()----!");
++               super.onDestroy();
++               Log.d(TAG,"BodyInductionService-->onDestroy()---- close service!");
++       }
++
++       
++       /**
++        *method: onCreate()  创建服务
++        *@author qhj by 20200309 
++        */
++       @Override
++       public void onCreate() {
++               Log.i(TAG, "BodyInductionService-->onCreate()------");
++               bootBodyInductionServiceflag = true;
++               int body_induction = Settings.System.getInt(getContentResolver(),Settings.System.BODY_INDUCTION, 1);    
++               sleepScreen(body_induction);
++               super.onCreate();   
++
++       }
++       
++       
++   
++       /**
++        *method: onHandleIntent()  创建服务   /sys/class/gpio/gpio39/value  
++        *@author qhj by 20200309
++        */
++       @Override
++       protected void onHandleIntent(Intent arg0) {
++               String bl_data = "1024";
++               Log.i(TAG, "BodyInductionService-->onHandleIntent()------ by qhj");   
++
++               
++               while(bootBodyInductionServiceflag){
++               
++                                  
++                   int body_induction = Settings.System.getInt(getContentResolver(),Settings.System.BODY_INDUCTION, 1);                                  
++                   Log.i(TAG,"------------body_induction=="+body_induction);
++                                  String body_value = adw_read_file("/sys/class/gpio/gpio39/value");
++                                  Log.i(TAG,"------------body_value=="+body_value);
++                   if(body_value.equals("0") && body_induction != 0 ){
++                                            Intent wakeupIntent = new Intent();
++                         wakeupIntent.setAction("android.adw.intent.action.wakeup");
++                                                wakeupIntent.addFlags(0x01000000);
++                                                sendBroadcast(wakeupIntent);
++                                                sleepScreen(body_induction);
++                                                Log.i(TAG,"-----------body_induction!=0_start wakeup!!!");
++                    }else if(body_induction == 0){
++                                                if (timer != null) {
++                                   timer.cancel();
++                                   timer = null;
++                           }
++                           if (task != null) {
++                                         
++                                   task.cancel();
++                                   task = null;
++                                                  }
++                                                Log.i(TAG,"-----------body_induction==0 cancel task!!!");
++                                       }else if(body_value.equals("1")&& body_induction != 0){
++                                                 
++                        Log.i(TAG,"-----------body_induction!=0_body_value==0 no do!!!");
++                    }
++                       
++                       SystemClock.sleep(1000);
++           
++               }            
++       
++       }
++       
++       
++       
++       /**
++        *  无人时定时休眠 
++        *  by qhj  20200309
++        */
++       public void sleepScreen(int time_induction) {
++               if (timer == null) {
++                       timer = new Timer();
++               } else {
++                       timer.cancel();
++                       timer = null;
++                       timer = new Timer();
++               }
++               if (task == null) {
++ 
++                       task = new TimerTask() {
++                               public void run() {
++                                       Log.d(TAG,"--------------The_Device_is_Going_sleep___1111!!!");
++                                       //isWakeDemoKey = true;
++                                     PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
++                                     pm.goToSleep(SystemClock.uptimeMillis());
++                              }
++                       };
++ 
++               } else {
++ 
++                       task.cancel();
++                       task = null;
++                       task = new TimerTask() {
++                               public void run() {
++                                       Log.d(TAG,"--------------The_Device_is_Going_sleep___2222!!!");
++                                       //isWakeDemoKey = true;
++                                     PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
++                                     pm.goToSleep(SystemClock.uptimeMillis());
++                                       
++
++                               }
++                       };
++ 
++               }
++                          Log.d(TAG,"--------time_induction==ms=="+time_induction * 60 * 1000);
++               Date delay = new Date(System.currentTimeMillis() + time_induction * 60 * 1000);
++ 
++               if (timer != null && task != null) {
++                       timer.schedule(task, delay);
++               }
++ 
++    } 
++
++       
++
++       @Override
++       public void onStart(Intent intent, int startId) {
++
++               super.onStart(intent, startId);
++       }
++
++       @Override
++       public int onStartCommand(Intent intent, int flags, int startId) {
++
++               Log.i(TAG, "BodyInductionService-->onStartCommand()-------- by qhj");
++
++               
++               return super.onStartCommand(intent, flags, startId);
++       }
++
++       @Override
++       public void setIntentRedelivery(boolean enabled) {
++               super.setIntentRedelivery(enabled);
++       }
++
++
++       /**
++        * echo  o > /sys/devices/platform/rk30_i2c.0/i2c-0/0-003c/system_power   
++        * method:  向指定文件写入对应指令
++        * @throws  文件读取不到 抓获异常
++        * @author qhj by 20180917 
++        * 
++        */
++    private static void adw_write_file(String commnd,String path){
++        File file = new File(path);
++        if (file.exists()) {
++            try{
++                if (file.canWrite()) {
++                        FileOutputStream fout = new FileOutputStream(file);
++                        byte[] bytes = commnd.getBytes();
++                        fout.write(bytes);
++                        fout.close();
++                }
++            }catch(Exception e){
++                  Log.e(TAG, file.toString() + "can not write");
++            }
++         }
++       }
++
++       /*
++        * 读取设备节点内容.
++        */
++       private static String adw_read_file(String path){
++               String data = "1024";// 默认值
++               BufferedReader reader = null;
++               try {
++                       reader = new BufferedReader(new FileReader(path));
++                       data = reader.readLine();
++               } catch (IOException e) {
++                       e.printStackTrace();
++               } finally {
++                       if (reader != null) {
++                               try {
++                                       reader.close();
++                               } catch (IOException e) {
++                                       e.printStackTrace();
++                               }
++                       }
++               }
++               return data;
++       }
++}
++
+diff --git a/src/com/android/settings/display/BodyInductionPreferenceController.java b/src/com/android/settings/display/BodyInductionPreferenceController.java
+new file mode 100644
+index 0000000..18b23d9
+--- /dev/null
++++ b/src/com/android/settings/display/BodyInductionPreferenceController.java
+@@ -0,0 +1,106 @@
++/*
++ * Copyright (C) 2016 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
++ * except in compliance with the License. You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software distributed under the
++ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
++ * KIND, either express or implied. See the License for the specific language governing
++ * permissions and limitations under the License.
++ */
++package com.android.settings.display;
++
++import android.content.Context;
++import android.os.SystemProperties;
++//import android.support.v7.preference.Preference;
++//import android.support.v7.preference.ListPreference;
++import androidx.preference.Preference;
++import androidx.preference.ListPreference;
++import com.android.settings.R;
++import com.android.settings.core.PreferenceControllerMixin;
++import com.android.settingslib.core.AbstractPreferenceController;
++
++import android.util.Log;
++/* start body_induction  byqhj 20200309  */
++import android.app.AlertDialog;
++import android.app.AlertDialog.Builder;
++import android.widget.EditText;
++import android.content.DialogInterface;
++import android.content.DialogInterface.OnClickListener;
++import android.text.InputType;
++import android.provider.Settings;
++import static android.provider.Settings.System.BODY_INDUCTION;
++import java.io.IOException;
++import com.android.settings.body_induction.BodyInductionService;
++import android.content.Intent;
++/* end body_induction  byqhj 20200309  */
++
++public class BodyInductionPreferenceController extends AbstractPreferenceController implements
++        Preference.OnPreferenceChangeListener {
++    private static final String TAG = "BodyInductionPreferenceController";
++       
++       private static final String KEY_BODY_INDUCTION = "body_induction";//  body_induction  byqhj 20200309  
++       
++       private final String mBodyInKey;//  body_induction  byqhj 
++       
++       private ListPreference mBodyInductionPreference;//  body_induction  byqhj 
++       private Context mContext;
++       
++
++    public BodyInductionPreferenceController(Context context, String key) {
++        super(context);
++               Log.i(TAG,"BodyInductionPreferenceController--------value1"); 
++        mBodyInKey = key;
++               mContext=context;
++    }
++
++    @Override
++    public boolean isAvailable() {
++        return true;
++    }
++
++    @Override
++    public String getPreferenceKey() {
++        return mBodyInKey;
++    }
++
++
++    @Override
++    public void updateState(Preference preference) {
++        mBodyInductionPreference = (ListPreference) preference;
++        //add by qhj
++        int bodyvalue = Settings.System.getInt(mContext.getContentResolver(),Settings.System.BODY_INDUCTION, 10);
++               mBodyInductionPreference.setValue(String.valueOf(bodyvalue));
++        Log.i(TAG,"updateState ........bodyvalue:"+bodyvalue+"......by qhj");
++        //end by qhj
++    }
++       
++       
++       
++    @Override
++    public boolean onPreferenceChange(Preference preference, Object newValue) {
++               
++          //add by qhj
++          Log.i(TAG,"onPreferenceChange...........by qhj"); 
++                 int value = Integer.parseInt((String) newValue);
++          Log.i(TAG,"onPreferenceChange....value="+value); 
++          Settings.System.putInt(mContext.getContentResolver(),Settings.System.BODY_INDUCTION, value);         
++          Log.i(TAG,"onPreferenceChange..bodyvalue:"+Settings.System.getInt(mContext.getContentResolver(),Settings.System.BODY_INDUCTION, 0) ); 
++          Intent body_induction_Intent = new Intent(mContext,BodyInductionService.class);
++                 if(value == 0){
++                         mContext.stopService(body_induction_Intent);
++                 }else{
++                         mContext.stopService(body_induction_Intent);
++                         mContext.startService(body_induction_Intent);
++                 }
++                 
++               return true;
++    }
++
++
++
++
++}

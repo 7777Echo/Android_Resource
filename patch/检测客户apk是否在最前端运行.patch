@@ -1,0 +1,80 @@
+diff --git a/policy/src/com/android/internal/policy/impl/PhoneWindowManager.java b/policy/src/com/android/internal/policy/impl/PhoneWindowManager.java
+index 5cf7426..9c44490 100755
+--- a/policy/src/com/android/internal/policy/impl/PhoneWindowManager.java
++++ b/policy/src/com/android/internal/policy/impl/PhoneWindowManager.java
+@@ -135,6 +135,7 @@ import android.app.ActivityManager.RunningServiceInfo;
+ import android.app.IActivityManager;
+ import com.android.multiwindow.policy.MultiWindowSettings;
+ import android.app.Instrumentation;
++import android.app.ActivityManager.RunningTaskInfo;
+ 
+ /**
+  * WindowManagerPolicy implementation for the Android phone UI.  This
+@@ -1303,7 +1304,8 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+             }
+         }
+     };
+-
++       private final String BOOT_ACTION = "android.intent.action.BOOT_COMPLETED";
++       private Handler handler = new Handler();
+     /** {@inheritDoc} */
+     @Override
+     public void init(Context context, IWindowManager windowManager,
+@@ -1434,6 +1436,11 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+         intentfilter.addAction("rk.android.screenshot.action");
+         context.registerReceiver(mScreenshotReceiver, intentfilter);
+ 
++        //register for  systembar   by svvv
++        IntentFilter intentfilterSystembar=new IntentFilter();
++               intentfilterSystembar.addAction(BOOT_ACTION);
++        context.registerReceiver(mSystembarReceiver, intentfilterSystembar);  
++
+         //register for showGlobalActions for shutdown 
+         IntentFilter shutfilter=new IntentFilter();
+         shutfilter.addAction("rk.android.shutdowndl.show");
+@@ -1525,6 +1532,45 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+        screenWidth = displayMetrics.widthPixels;
+        screenHeight = displayMetrics.heightPixels;
+     }
++       
++       
++       /* systembar  by svvv */
++    private BroadcastReceiver mSystembarReceiver=new BroadcastReceiver() {
++                               @Override
++                               public void onReceive(Context context, Intent intent) {
++                                       Log.d(TAG,"------mSystembarReceiver---");
++                                       String action=intent.getAction();
++                                                                          if(action.equals(BOOT_ACTION)){
++                                             Log.d("SVVV","------the_device_is_boot!!!---");
++                                               mythread.start();
++                                               }
++                                                       }
++                                               };
++                                                                                          
++    Thread mythread = new Thread(new Runnable() {
++               
++               @Override
++               public void run() {
++                        ActivityManager manager = (ActivityManager) mContext.getSystemService(Context.ACTIVITY_SERVICE);
++                                               RunningTaskInfo info = manager.getRunningTasks(1).get(0);
++                                               String package_sh = info.topActivity.getPackageName();
++                                               Log.d("SVVV", "package_sh===" + package_sh);
++                                               if(package_sh.equals("com.gaoding.okscreen")){
++                                                       Log.d("SVVV","-----------the apk is running");
++                                               }else{
++                                                       Log.d("SVVV","-----------the apk is not running");
++                                                       try {
++                                                                       Intent intent_openapk = mContext.getPackageManager().getLaunchIntentForPackage("com.gaoding.okscreen");
++                                                                       mContext.startActivity(intent_openapk);
++                                                                       } catch (Exception e) {
++                                                                                       // TODO: handle exception
++                                                                       }
++                                               }
++                       handler.postDelayed(this, 60000);
++                       
++               }
++               
++       });
+ 
+     /**
+      * Read values from config.xml that may be overridden depending on

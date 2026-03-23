@@ -1,0 +1,10 @@
+else if (action.equals("android.intent.action.BOOT_COMPLETED")){
+-                               if(hideflag){
++                                   Settings.System.putInt(context.getContentResolver(),Settings.System.SYSTEMBAR_SHOW, 1);
+                                        Log.e("Sunhao", "StatusBar-->mBroadcastReceiver1-->device is boot and hideflag = 1 --> hide statusbar");
+                                        mStatusBarView.setVisibility(View.GONE);
+                                        mNavigationBarController.removeNavigationBar(mDisplayId);
+-                               }
+
+
+//3588-0160

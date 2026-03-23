@@ -1,0 +1,48 @@
+commit b6f1f6398f5fc318de7695b5348d2fa9f022ae46
+Author: zzj <997618843@qq.com>
+Date:   Wed May 18 21:31:21 2022 +0800
+
+    10_默认系统音量
+    
+    Change-Id: I51c0892ab6d72916f4d5b232d56dd5bc00ebd7a6
+
+diff --git a/tools/buildinfo.sh b/tools/buildinfo.sh
+index 24ac663..0f97b2a 100755
+--- a/tools/buildinfo.sh
++++ b/tools/buildinfo.sh
+@@ -55,4 +55,11 @@ if [ -n "$BUILD_THUMBPRINT" ] ; then
+   echo "ro.build.thumbprint=$BUILD_THUMBPRINT"
+ fi
+ 
+-echo "# end build properties"
++echo "ro.config.media_vol_default=14"
++echo "ro.config.alarm_vol_default=14"
++echo "ro.config.vc_call_vol_default=14"
++echo "ro.config.vc_call_vol_steps=20"
++echo "ro.config.media_vol_steps=20"
++echo "ro.config.alarm_vol_steps=20"
++
++echo "# end build properties"
+\ No newline at end of file
+
+commit 469cbf590b020126c921ded2055228dcd5e6a029
+Author: huangke <59305882@qq.com>
+Date:   Tue Jun 13 18:27:09 2023 +0800
+
+    Sunhao:更新安全补丁日期至2021-12-05
+    
+    Change-Id: Iaad58fa4922c99d4f55b2871a01986c0c9d4e664
+
+diff --git a/core/version_defaults.mk b/core/version_defaults.mk
+index dc0f0bb..ca473b3 100644
+--- a/core/version_defaults.mk
++++ b/core/version_defaults.mk
+@@ -250,7 +250,7 @@ ifndef PLATFORM_SECURITY_PATCH
+     #  It must be of the form "YYYY-MM-DD" on production devices.
+     #  It must match one of the Android Security Patch Level strings of the Public Security Bulletins.
+     #  If there is no $PLATFORM_SECURITY_PATCH set, keep it empty.
+-      PLATFORM_SECURITY_PATCH := 2021-03-05
++      PLATFORM_SECURITY_PATCH := 2021-12-05
+ endif
+ .KATI_READONLY := PLATFORM_SECURITY_PATCH
+ 

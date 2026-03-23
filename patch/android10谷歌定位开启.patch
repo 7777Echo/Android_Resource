@@ -1,0 +1,87 @@
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 96a31c1..ce4f82e 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -103,6 +103,7 @@
+     <uses-permission android:name="android.permission.MANAGE_SCOPED_ACCESS_DIRECTORY_PERMISSIONS" />
+     <uses-permission android:name="android.permission.CAMERA" />
+     <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
++    <uses-permission android:name="com.google.android.providers.settings.permission.WRITE_GSETTINGS" />
+ 
+     <application android:label="@string/settings_label"
+             android:icon="@drawable/ic_launcher_settings"
+diff --git a/src/com/android/settings/shutdown/ShutdownBroadcastReceiver.java b/src/com/android/settings/shutdown/ShutdownBroadcastReceiver.java
+index 1dbc595..4c50566 100644
+--- a/src/com/android/settings/shutdown/ShutdownBroadcastReceiver.java
++++ b/src/com/android/settings/shutdown/ShutdownBroadcastReceiver.java
+@@ -17,6 +17,17 @@ import android.os.Parcel;
+ import android.os.RemoteException;
+ import android.os.ServiceManager;
+ 
++import android.content.ContentResolver;
++import android.content.ContentValues;
++import android.net.Uri;
++import android.os.Bundle;
++import android.provider.Settings;
++
++import android.content.ComponentName;
++import android.content.pm.ApplicationInfo;
++import android.content.pm.PackageManager;
++import android.content.pm.PackageManager.NameNotFoundException;
++import android.os.Handler;
+ /**
+  *  ShutdownBroadcastReceiver.java   接收定时开关机广播和取消定时开关机广播
+  *  by qhj  20190327
+@@ -33,6 +44,33 @@ public class ShutdownBroadcastReceiver extends BroadcastReceiver{
+ 	
+ 	private String powerOnTimeStr="0000-00-00-00-00",powerOffTimeStr="0000-00-00-00-00"; // 预设开机时间  关机时间
+ 	private  IBinder mSurfaceFlinger; // qhj: start hw 
++	private Context mContext;
++	
++	private Runnable mAcceptImproveLocationAccuracyRunnable = new Runnable() {
++        public void run() {
++            int mode = Settings.System.getInt(mContext.getContentResolver(), "location_mode_changed", 0);
++            ContentResolver localContentResolver = mContext.getContentResolver();
++            ContentValues localContentValues = new ContentValues();
++            localContentValues.put("name", "network_location_opt_in");
++            localContentValues.put("value", 1);
++            localContentResolver.insert(Uri.parse("content://com.google.settings/partner"), localContentValues);
++
++            if(mode == 0){
++                Settings.Secure.setLocationProviderEnabled(localContentResolver, "network", true);
++            }
++        }
++    };
++	
++	private boolean isAppExist(String pkgName) {
++        ApplicationInfo info;
++        try {
++            info = mContext.getPackageManager().getApplicationInfo(pkgName, 0);
++        } catch (PackageManager.NameNotFoundException e) {
++            e.printStackTrace();
++            info = null;
++        } 
++        return info != null;
++    }
+ 	
+ 	/**
+ 	 *method: onReceive()  接收定时开关机广播并开启相关服务
+@@ -40,7 +78,7 @@ public class ShutdownBroadcastReceiver extends BroadcastReceiver{
+ 	 */
+ 	@Override
+ 	public void onReceive(Context context, Intent intent) {
+-		
++		mContext = context;
+ 	    Log.i(TAG, "ShutdownBroadcastReceiver-->onReceive()------");
+ 
+ 		SharedPreferences myshaPreferences = context.getSharedPreferences("time", Activity.MODE_PRIVATE);
+@@ -97,6 +135,9 @@ public class ShutdownBroadcastReceiver extends BroadcastReceiver{
+ 			editor.putBoolean("poweroff", false);
+ 			boolean commit = editor.commit();
+ 			
++			if (isAppExist("com.google.android.gms")) {
++                new Handler().postDelayed(mAcceptImproveLocationAccuracyRunnable, 10000);
++            }
+ 
+ 			if (myshaPreferences.getInt("offYear", -1) != -1
+ 					&& myshaPreferences.getInt("openYear", -1) != -1) {

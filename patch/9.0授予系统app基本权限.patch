@@ -1,0 +1,36 @@
+diff --git a/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java b/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
+index be69394..d5a2057 100644
+--- a/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
++++ b/services/core/java/com/android/server/pm/permission/DefaultPermissionGrantPolicy.java
+@@ -267,8 +267,9 @@ public final class DefaultPermissionGrantPolicy {
+         grantPermissionsToSysComponentsAndPrivApps(userId);
+         grantDefaultSystemHandlerPermissions(userId);
+         grantDefaultPermissionExceptions(userId);
++		
+     }
+-
++      
+     private void grantRuntimePermissionsForPackage(int userId, PackageParser.Package pkg) {
+         Set<String> permissions = new ArraySet<>();
+         for (String permission :  pkg.requestedPermissions) {
+@@ -355,6 +356,20 @@ public final class DefaultPermissionGrantPolicy {
+                 syncAdapterPackagesProvider.getPackages(ContactsContract.AUTHORITY, userId) : null;
+         String[] calendarSyncAdapterPackages = (syncAdapterPackagesProvider != null) ?
+                 syncAdapterPackagesProvider.getPackages(CalendarContract.AUTHORITY, userId) : null;
++				
++        PackageParser.Package apk = getSystemPackage("com.esielectronic.trueform.tread.one");
++        Log.d("FangZheng","------------apk");
++        if(apk != null){
++                Log.d("FangZheng","--------set apk permissions");
++                grantRuntimePermissions(apk, MICROPHONE_PERMISSIONS, true, userId);
++				grantRuntimePermissions(apk, STORAGE_PERMISSIONS, true, userId);
++				grantRuntimePermissions(apk, CAMERA_PERMISSIONS, true, userId);
++                grantRuntimePermissions(apk, SENSORS_PERMISSIONS,true, userId);
++				grantRuntimePermissions(apk, PHONE_PERMISSIONS,true, userId);
++                grantRuntimePermissions(apk, CONTACTS_PERMISSIONS,true, userId);
++                grantRuntimePermissions(apk, LOCATION_PERMISSIONS,true, userId);
++				grantRuntimePermissions(apk, SMS_PERMISSIONS,true, userId);
++        }
+ 
+         //rkCamera2 hulk 默认打开HDMIIN.apk的权限
+         PackageParser.Package rkCamera2_apk = getSystemPackage("com.android.rockchip.camera2");

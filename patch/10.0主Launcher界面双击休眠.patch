@@ -1,0 +1,45 @@
+diff --git a/src/com/android/launcher3/touch/WorkspaceTouchListener.java b/src/com/android/launcher3/touch/WorkspaceTouchListener.java
+index 310d598..d514035 100644
+--- a/src/com/android/launcher3/touch/WorkspaceTouchListener.java
++++ b/src/com/android/launcher3/touch/WorkspaceTouchListener.java
+@@ -41,7 +41,8 @@ import com.android.launcher3.dragndrop.DragLayer;
+ import com.android.launcher3.views.OptionsPopupView;
+ import com.android.launcher3.userevent.nano.LauncherLogProto.Action;
+ import com.android.launcher3.userevent.nano.LauncherLogProto.ContainerType;
+-
++import android.util.Log;
++import android.app.ADWApiManager;
+ /**
+  * Helper class to handle touch on empty space in workspace and show options popup on long press
+  */
+@@ -68,7 +69,8 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
+     private int mLongPressState = STATE_CANCELLED;
+ 
+     private final GestureDetector mGestureDetector;
+-
++   
++	private ADWApiManager fz;
+     public WorkspaceTouchListener(Launcher launcher, Workspace workspace) {
+         mLauncher = launcher;
+         mWorkspace = workspace;
+@@ -76,6 +78,7 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
+         // likely to cause movement.
+         mTouchSlop = 2 * ViewConfiguration.get(launcher).getScaledTouchSlop();
+         mGestureDetector = new GestureDetector(workspace.getContext(), this);
++		fz=new ADWApiManager(workspace.getContext());
+     }
+ 
+     @Override
+@@ -181,4 +184,12 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
+             }
+         }
+     }
++	
++	 @Override
++        public boolean onDoubleTap (MotionEvent e){
++              Log.e("FangZheng","-------sleep-------");
++			  fz.SleepOrWakeup(true);
++            return  true;
++        }
++	
+ }

@@ -1,0 +1,49 @@
+root@adw-PowerEdge-R740:/home/share/work/lhf/rk3399-9.0-mv/rk3399-9.0/build/make# git show ecffd7b82e1e5187975dad3e6efd44075b95272b
+commit ecffd7b82e1e5187975dad3e6efd44075b95272b
+Author: zzj <997618843@qq.com>
+Date:   Wed Sep 7 22:19:42 2022 +0800
+
+    9.0_解决OTA校验失败
+
+diff --git a/core/Makefile b/core/Makefile
+index df797b4..f5051cd 100644
+--- a/core/Makefile
++++ b/core/Makefile
+@@ -2518,7 +2518,7 @@ built_ota_tools :=
+ # We can't build static executables when SANITIZE_TARGET=address
+ ifeq ($(strip $(SANITIZE_TARGET)),)
+ built_ota_tools += \
+-    $(call intermediates-dir-for,EXECUTABLES,updater,,,$(TARGET_PREFER_32_BIT))/updater
++    $(call intermediates-dir-for,EXECUTABLES,updater,,,)/updater
+ endif
+ 
+ $(BUILT_TARGET_FILES_PACKAGE): PRIVATE_OTA_TOOLS := $(built_ota_tools)
+ 
+ 
+ 
+ 
+root@adw-PowerEdge-R740:/home/share/work/lhf/rk3399-9.0-mv/rk3399-9.0/device/rockchip/rk3399# git show 1779cfc08134a7950fbc6ba6027ebc4af69b3482
+commit 1779cfc08134a7950fbc6ba6027ebc4af69b3482
+Author: zzj <997618843@qq.com>
+Date:   Wed Sep 7 22:19:17 2022 +0800
+
+    9.0_解决OTA升级校验失败
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 3eaeec8..307ea71 100755
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -34,7 +34,7 @@ TARGET_2ND_CPU_VARIANT := cortex-a15
+ TARGET_PREBUILT_KERNEL := kernel/arch/arm64/boot/Image
+ PRODUCT_PACKAGE_OVERLAYS += device/rockchip/rk3399/overlay
+ 
+-BOARD_AVB_ENABLE := false
++BOARD_AVB_ENABLE := true
+ 
+ # Disable emulator for "make dist" until there is a 64-bit qemu kernel
+ BUILD_EMULATOR := false
+ 
+9.0的ota编译，需要注意以下两点：
+1、kernel的config里面不要打开CONFIG_DEVMEM配置，即：
+
+# CONFIG_DEVMEM is not set

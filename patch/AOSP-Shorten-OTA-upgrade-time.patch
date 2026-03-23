@@ -1,0 +1,110 @@
+From 7d1d0e355489072185e4397ea48f5c632f815ee7 Mon Sep 17 00:00:00 2001
+From: fangzheng <fangzheng@mail.dspread.com>
+Date: Sat, 14 Jun 2025 19:44:46 +0800
+Subject: [PATCH] [D50/D30m] [AOSP] [ota] : Shorten OTA upgrade time
+
+    [BUGID] :
+
+    [Detail]
+     1.remove postInstall
+     2.trun off compress
+
+Change-Id: Ibc96f61eb1cab53e372bd60ecbc247e0b5fe216e
+---
+ .../mediatek/system/common/BoardConfig.mk     | 11 ++++----
+ .../device/mediatek/system/common/system.prop |  4 +++
+ .../system/update_engine/update_engine.rc     | 11 ++++++++
+ .../product/virtual_ab_ota/compression.mk     | 26 +++++++++++++++++++
+ 4 files changed, 47 insertions(+), 5 deletions(-)
+ create mode 100644 dspread/system/system/update_engine/update_engine.rc
+ create mode 100644 dspread/vendor/build/make/target/product/virtual_ab_ota/compression.mk
+
+diff --git a/dspread/system/device/mediatek/system/common/BoardConfig.mk b/dspread/system/device/mediatek/system/common/BoardConfig.mk
+index c6a0de574b0..3d08786b760 100644
+--- a/dspread/system/device/mediatek/system/common/BoardConfig.mk
++++ b/dspread/system/device/mediatek/system/common/BoardConfig.mk
+@@ -162,11 +162,12 @@ endif
+ BOARD_USES_SYSTEM_OTHER_ODEX := true
+ 
+ # A/B OTA dexopt update_engine hookup
+-AB_OTA_POSTINSTALL_CONFIG += \
+-    RUN_POSTINSTALL_system=true \
+-    POSTINSTALL_PATH_system=system/bin/otapreopt_script \
+-    POSTINSTALL_OPTIONAL_system=true
+-
++#DspreadSw fangzheng remove POSTINSTALL for ota 20250614 start
++#AB_OTA_POSTINSTALL_CONFIG += \
++#    RUN_POSTINSTALL_system=true \
++#    POSTINSTALL_PATH_system=system/bin/otapreopt_script \
++#    POSTINSTALL_OPTIONAL_system=true
++#DspreadSw fangzheng remove POSTINSTALL for ota 20250614 end
+ AB_OTA_POSTINSTALL_CONFIG += \
+     RUN_POSTINSTALL_vendor=true \
+     POSTINSTALL_PATH_vendor=bin/mtk_plpath_utils_ota \
+diff --git a/dspread/system/device/mediatek/system/common/system.prop b/dspread/system/device/mediatek/system/common/system.prop
+index 66094a5fad0..ca4859727d4 100644
+--- a/dspread/system/device/mediatek/system/common/system.prop
++++ b/dspread/system/device/mediatek/system/common/system.prop
+@@ -72,6 +72,10 @@ ro.iorapd.enable=false
+ persist.vendor.radio.port_index=1
+ #DspreadSw luguofeng add for /dev/ttyGS0 20240918 end
+ 
++#DspreadSw fangzheng add for ota compress 20250614 start
++ro.virtual_ab.compression.threads=true
++#DspreadSw fangzheng add for ota compress 20250614 end
++
+ #DspreadSw luguofeng add for ota package 20241225 start
+ #1:RECOVERY;2:UPDATE_ENGINE;3:A14_RECOVERY
+ persist.sys.update_mode=2
+diff --git a/dspread/system/system/update_engine/update_engine.rc b/dspread/system/system/update_engine/update_engine.rc
+new file mode 100644
+index 00000000000..f6ee6b3f0af
+--- /dev/null
++++ b/dspread/system/system/update_engine/update_engine.rc
+@@ -0,0 +1,11 @@
++service update_engine /system/bin/update_engine --logtostderr --logtofile --foreground
++    class late_start
++    user root
++    group root system wakelock inet cache media_rw
++	#DSpreadSW:FangZheng modify for ota 20250614 start
++    task_profiles CPUSET_SP_FOREGROUND
++	#DSpreadSW:FangZheng modify for ota 20250614 end
++    disabled
++
++on property:ro.boot.slot_suffix=*
++    enable update_engine
+diff --git a/dspread/vendor/build/make/target/product/virtual_ab_ota/compression.mk b/dspread/vendor/build/make/target/product/virtual_ab_ota/compression.mk
+new file mode 100644
+index 00000000000..13d16476949
+--- /dev/null
++++ b/dspread/vendor/build/make/target/product/virtual_ab_ota/compression.mk
+@@ -0,0 +1,26 @@
++#
++# Copyright (C) 2020 The Android Open-Source Project
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++#      http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++#
++
++$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_vendor_ramdisk.mk)
++
++#DspreadSw fangzheng trun off compression for ota 20250613 start
++PRODUCT_VENDOR_PROPERTIES += ro.virtual_ab.compression.enabled=false
++PRODUCT_VIRTUAL_AB_COMPRESSION := false
++#DspreadSw fangzheng trun off compression for ota 20250613 end
++PRODUCT_PACKAGES += \
++    snapuserd.vendor_ramdisk \
++    snapuserd \
++    snapuserd.recovery
+-- 
+2.34.1
+

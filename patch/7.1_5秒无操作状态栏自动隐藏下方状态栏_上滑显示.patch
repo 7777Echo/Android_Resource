@@ -1,0 +1,161 @@
+root@adw-All-Series:/home/share/work/hk/rk3288-7.1/src/frameworks/base# git diff
+diff --git a/core/java/com/android/internal/policy/DecorView.java b/core/java/com/android/internal/policy/DecorView.java
+index a2591ec..1e2f191 100644
+--- a/core/java/com/android/internal/policy/DecorView.java
++++ b/core/java/com/android/internal/policy/DecorView.java
+@@ -109,6 +109,7 @@ import static android.view.WindowManager.LayoutParams.TYPE_APPLICATION;
+ import static android.view.WindowManager.LayoutParams.TYPE_BASE_APPLICATION;
+ import static android.view.WindowManager.LayoutParams.TYPE_DRAWN_APPLICATION;
+ import static com.android.internal.policy.PhoneWindow.FEATURE_OPTIONS_PANEL;
++import android.content.Intent;
+ 
+ /** @hide */
+ public class DecorView extends FrameLayout implements RootViewSurfaceTaker, WindowCallbacks {
+@@ -502,6 +503,9 @@ public class DecorView extends FrameLayout implements RootViewSurfaceTaker, Wind
+ 
+     @Override
+     public boolean dispatchTouchEvent(MotionEvent ev) {
++        Intent intent = new Intent();
++        intent.setAction("android.adw.mouse.moved");
++        mContext.sendBroadcast(intent);
+         final Window.Callback cb = mWindow.getCallback();
+         return cb != null && !mWindow.isDestroyed() && mFeatureId < 0
+                 ? cb.dispatchTouchEvent(ev) : super.dispatchTouchEvent(ev);
+@@ -516,6 +520,9 @@ public class DecorView extends FrameLayout implements RootViewSurfaceTaker, Wind
+ 
+     @Override
+     public boolean dispatchGenericMotionEvent(MotionEvent ev) {
++        Intent intent = new Intent();
++        intent.setAction("android.adw.mouse.moved");
++        mContext.sendBroadcast(intent);
+         final Window.Callback cb = mWindow.getCallback();
+         return cb != null && !mWindow.isDestroyed() && mFeatureId < 0
+                 ? cb.dispatchGenericMotionEvent(ev) : super.dispatchGenericMotionEvent(ev);
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBar.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBar.java
+index ad8b9f0..a7d231d 100755
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBar.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBar.java
+@@ -286,6 +286,7 @@ public class PhoneStatusBar extends BaseStatusBar implements DemoMode,
+      static final String UNHIDE_OUTFORM_SYSTEMBAR_ACTION= "com.outform.unhidebar";
+        private static final String HIDE_ADW_SYSTEMBAR_ACTION= "com.adw.hidebar";
+        private static final String UNHIDE_ADW_SYSTEMBAR_ACTION= "com.adw.unhidebar";
++          boolean AdwSystemBar = false;
+ 
+     private BroadcastReceiver mBroadcastReceiver1 = new BroadcastReceiver() {
+         @Override
+@@ -308,6 +309,19 @@ public class PhoneStatusBar extends BaseStatusBar implements DemoMode,
+                     mStatusBarWindow.setVisibility(View.VISIBLE);
+                     addNavigationBar();   
+                 }   
++            }else if(action.equals(HIDE_ADW_SYSTEMBAR_ACTION)){
++                    Log.d(TAG,"8857..0409-1406.onReceive---HIDE_ADW_SYSTEMBAR");
++                                       if(!AdwSystemBar){
++                      if(mNavigationBarView != null) mWindowManager.removeView(mNavigationBarView);
++                                         AdwSystemBar = true;
++                                       }
++
++            }else if(action.equals(UNHIDE_ADW_SYSTEMBAR_ACTION)){
++                    Log.d(TAG,"8857..0409-1406.onReceive---UNHIDE_ADW_SYSTEMBAR");
++                                       if(AdwSystemBar){
++                                               addNavigationBar();
++                                               AdwSystemBar = false;
++                                       }
+             }
+                }       
+     };
+@@ -777,6 +791,8 @@ public class PhoneStatusBar extends BaseStatusBar implements DemoMode,
+         IntentFilter filter1 = new IntentFilter();
+                filter1.addAction(HIDE_OUTFORM_SYSTEMBAR_ACTION);
+                filter1.addAction(UNHIDE_OUTFORM_SYSTEMBAR_ACTION);
++                          filter1.addAction(HIDE_ADW_SYSTEMBAR_ACTION);
++                          filter1.addAction(UNHIDE_ADW_SYSTEMBAR_ACTION);
+         mContext.registerReceiver(mBroadcastReceiver1, filter1);
+ 
+         boolean hideflag=Settings.System.getInt(mContext.getContentResolver(),
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index a55fee6..6dd3b67 100755
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -284,7 +284,14 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     private WindowState mKeyguardScrim;
+     private boolean mKeyguardHidden;
+     private boolean mKeyguardDrawnOnce;
+-
++    /* hide systembar  by hulk   */
++    private Handler handler = new Handler();
++    private Handler handler1 = new Handler();
++    int count_mouse = 0;
++    private final String BOOT_ACTION = "android.intent.action.BOOT_COMPLETED";
++       private final String MOUSE_MOVE_ACTION = "android.adw.mouse.moved";
++    private static final String UNHIDE_SYSTEMBAR= "com.outform.unhidebar";  //add by hulk
++       /* end  by hulk   */
+     /* Table of Application Launch keys.  Maps from key codes to intent categories.
+      *
+      * These are special keys that are used to launch particular kinds of applications,
+@@ -1869,6 +1876,12 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+         filter.addAction("android.intent.action.SCREENSHOT");
+         context.registerReceiver(mScreenshotReceiver, filter);
+ 
++        //register for  systembar   by hulk
++        IntentFilter intentfilterSystembar=new IntentFilter();
++               intentfilterSystembar.addAction(BOOT_ACTION);
++        intentfilterSystembar.addAction(MOUSE_MOVE_ACTION);
++        context.registerReceiver(mSystembarReceiver, intentfilterSystembar);    
++
+         // register for dream-related broadcasts
+         filter = new IntentFilter();
+         filter.addAction(Intent.ACTION_DREAMING_STARTED);
+@@ -1894,6 +1907,8 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                     }
+                     @Override
+                     public void onSwipeFromBottom() {
++                                               Intent unhidebar = new Intent("com.adw.unhidebar");
++                                               mContext.sendBroadcast(unhidebar);
+                         if (mNavigationBar != null && mNavigationBarPosition == NAV_BAR_BOTTOM) {
+                             requestTransientBars(mNavigationBar);
+                         }
+@@ -6486,6 +6501,45 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+         mBroadcastWakeLock.release();
+     }
+ 
++       /* systembar  by hulk */
++    private BroadcastReceiver mSystembarReceiver=new BroadcastReceiver() {
++       @Override
++       public void onReceive(Context context, Intent intent) {
++                       Log.d(TAG,"------mSystembarReceiver---");
++                       String action=intent.getAction();
++                       if(action.equals(BOOT_ACTION)){
++                                       mythread.start();
++                                       mythread1.start();
++                               }else if(action.equals(MOUSE_MOVE_ACTION)){
++                                               count_mouse = 0;
++                                               }
++                                       }
++                               };
++    Thread mythread = new Thread(new Runnable() {
++               
++               @Override
++               public void run() {
++                       count_mouse++;
++                       handler.postDelayed(this, 1000);
++                       
++               }
++               
++       });
++    Thread mythread1 = new Thread(new Runnable() {
++               
++               @Override
++               public void run() {
++                       if(count_mouse == 5){
++                        Intent intent = new Intent("com.adw.hidebar");
++                        mContext.sendBroadcast(intent);
++                       }
++                       handler.postDelayed(this, 1000);
++                       
++               }
++               
++       });
++       /* end  by hulk */   
++
+     BroadcastReceiver mScreenshotReceiver = new BroadcastReceiver() {
+ 

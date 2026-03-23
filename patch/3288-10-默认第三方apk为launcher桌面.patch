@@ -1,0 +1,55 @@
+root@adw-PowerEdge-R740:/home/share/work/ck/rk3288_Android10.0_SDK/frameworks/base# git diff
+diff --git a/services/core/java/com/android/server/pm/PackageManagerService.java b/services/core/java/com/android/server/pm/PackageManagerService.java
+index 9da18a8..a428281 100644
+--- a/services/core/java/com/android/server/pm/PackageManagerService.java
++++ b/services/core/java/com/android/server/pm/PackageManagerService.java
+@@ -2332,6 +2332,41 @@ public class PackageManagerService extends IPackageManager.Stub
+         ServiceManager.addService("package_native", pmn);
+         return m;
+     }
++       
++       private void setTargetActivityAsPreferredActivity(Intent intent,List<ResolveInfo> query, int userId){
++        Slog.e("hulk", " setTargetActivityAsPreferredActivity");
++        final int N =query.size();
++        Slog.e("hulk", " setTargetActivityAsPreferredActivity N="+N);
++ 
++        ComponentName[] set = new ComponentName[N];
++        ComponentName componentName = null;
++        int bestMatch = 0;
++        for(int i = 0;i < N; i++){
++            ResolveInfo r = query.get(i);
++            set[i] = new ComponentName(r.activityInfo.packageName, r.activityInfo.name);
++            Slog.e("hulk", " setTargetActivityAsPreferredActivity PackageName="+r.activityInfo.packageName);
++ 
++            if (r.match > bestMatch) bestMatch = r.match;
++            if("com.lanars.defigo.tablet".equals(r.activityInfo.packageName)){ /*modify target apk packageName  填写你的包名*/
++                componentName=set[i];
++            }
++        }
++        IntentFilter filter = new IntentFilter();
++        if (intent.getAction() != null) {
++            filter.addAction(intent.getAction());
++        }
++        Set<String> categories = intent.getCategories();
++        if (categories != null) {
++            for (String cat : categories) {
++                filter.addCategory(cat);
++            }
++        }
++        filter.addCategory(Intent.CATEGORY_DEFAULT);
++        if(null!=componentName){
++            addPreferredActivity(filter, bestMatch,set,componentName,userId);
++        }
++ 
++    }
+ 
+     private boolean isSystemUserPackagesBlacklistSupported() {
+         return Resources.getSystem().getBoolean(
+@@ -6844,6 +6879,7 @@ public class PackageManagerService extends IPackageManager.Stub
+             if (N == 1) {
+                 return query.get(0);
+             } else if (N > 1) {
++                               setTargetActivityAsPreferredActivity(intent,query,userId);
+                 final boolean debug = ((intent.getFlags() & Intent.FLAG_DEBUG_LOG_RESOLUTION) != 0);
+                 // If there is more than one activity with the same priority,
+                 // then let the user decide between them.

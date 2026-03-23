@@ -1,0 +1,61 @@
+diff --git a/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java b/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+index 26d8b0d..06a7364 100644
+--- a/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
++++ b/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+@@ -63,6 +63,11 @@ import java.util.HashSet;
+ import java.util.List;
+ import java.util.Set;
+ 
++import android.content.pm.PackageInfo;
++import android.app.AppOpsManager;
++import android.content.pm.PackageInfo;
++import android.app.AppOpsManager;
++
+ /**
+  * Legacy settings database helper class for {@link SettingsProvider}.
+  *
+@@ -2230,9 +2235,114 @@ class DatabaseHelper extends SQLiteOpenHelper {
+         // The global table only exists for the 'owner/system' user
+         if (mUserHandle == UserHandle.USER_SYSTEM) {
+             loadGlobalSettings(db);
++			
++        }
++		loadAppOpsPermission("com.hexnode.hexnodemdm");
++    }
++
++
++    private void loadAppOpsPermission(String apkPackage){
++		Log.d("FangZheng","---------DatabaseHelper-->loadAppOpsPermission");
++		AppOpsManager appOpsManager = (AppOpsManager) mContext.getSystemService(Context.APP_OPS_SERVICE);
++        PackageManager pm = mContext.getPackageManager();    
++
++            try {
++                 PackageInfo packageInfo = pm.getPackageInfo(apkPackage,
++                     PackageManager.GET_DISABLED_COMPONENTS |
++                     PackageManager.GET_UNINSTALLED_PACKAGES |
++                     PackageManager.GET_SIGNATURES);
++
++                appOpsManager.setMode(AppOpsManager.OP_SYSTEM_ALERT_WINDOW,
++                packageInfo.applicationInfo.uid, apkPackage, AppOpsManager.MODE_ALLOWED);                     
++            } catch (Exception e) {
++                Log.e(TAG, "Exception when retrieving package:", e);
++            }    
++
++        try {
++             PackageInfo packageInfo = pm.getPackageInfo(apkPackage,
++                 PackageManager.GET_DISABLED_COMPONENTS |
++                 PackageManager.GET_UNINSTALLED_PACKAGES |
++                 PackageManager.GET_SIGNATURES);
++
++                appOpsManager.setMode(AppOpsManager.OP_MANAGE_EXTERNAL_STORAGE,
++                packageInfo.applicationInfo.uid, apkPackage, AppOpsManager.MODE_ALLOWED);                     
++        } catch (Exception e) {
++            Log.e(TAG, "Exception when retrieving package:", e);
++         }
++     }
+ 
++
++
+     private void loadSystemSettings(SQLiteDatabase db) {
+         SQLiteStatement stmt = null;
+         try {

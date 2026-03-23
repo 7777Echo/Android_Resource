@@ -1,0 +1,160 @@
+commit e9a9385704d5729b2f5e1431333a8ff139c02d6a
+Author: huangke <59305882@qq.com>
+Date:   Fri Oct 20 18:24:22 2023 +0800
+
+    Sunhao-add-ScreenShot-20231020
+
+diff --git a/packages/SystemUI/res/drawable/ic_screenshot.xml b/packages/SystemUI/res/drawable/ic_screenshot.xml
+new file mode 100644
+index 0000000..d068654
+--- /dev/null
++++ b/packages/SystemUI/res/drawable/ic_screenshot.xml
+@@ -0,0 +1,15 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="1024"
++    android:viewportHeight="1024">
++  <path
++      android:pathData="M224.3,544.1h-0.5c-17.4,0 -31.7,14.2 -31.7,31.7v187.8c-0.1,1.2 -0.2,2.3 -0.2,3.5v0.5c0,6.1 1.7,11.8 4.7,16.6 5.5,9.3 15.7,15.5 27.2,15.5h0.5c1.7,0 3.4,-0.1 5,-0.4h186.5c17.4,0 31.7,-14.2 31.7,-31.7v-0.5c0,-17.4 -14.2,-31.7 -31.7,-31.7H256V575.8c0,-17.4 -14.2,-31.7 -31.7,-31.7zM767.9,446.9c0,17.4 14.2,31.7 31.7,31.7h0.5c17.4,0 31.7,-14.2 31.7,-31.7V259.8c0.2,-1.4 0.3,-2.8 0.3,-4.3v-0.5c0,-8.2 -3.2,-15.7 -8.3,-21.3 -5.8,-6.5 -14.3,-10.7 -23.7,-10.7h-0.5c-1.5,0 -2.9,0.1 -4.3,0.3H608.2c-17.4,0 -31.7,14.2 -31.7,31.7v0.5c0,17.4 14.2,31.7 31.7,31.7h159.7v159.7z"
++      android:fillColor="#4D4D4D"/>
++  <path
++      android:pathData="M638.9,896a32.2,32.1 0,1 0,64.4 0,32.2 32.1,0 1,0 -64.4,0Z"
++      android:fillColor="#4D4D4D"/>
++  <path
++      android:pathData="M832.4,98.2H192.2c-70.4,0 -128,57.6 -128,128v574.1c0,70.4 57.6,128 128,128h350v-0.3c17.8,0 32.2,-14.4 32.2,-32.1 0,-17.7 -14.4,-32.1 -32.2,-32.1H192c-35.2,0 -64,-28.8 -64,-64v-574c0,-35.2 28.8,-64 64,-64h641.1c35.2,0 64,28.8 64,64v574.1c0,35.2 -28.8,64 -64,64h-33.2c-17.8,0 -32.2,14.4 -32.2,32.1 0,17.7 14.4,32.1 32.2,32.1v0.2h32.4c70.4,0 128,-57.6 128,-128V226.2c0.1,-70.4 -57.5,-128 -127.9,-128z"
++      android:fillColor="#4D4D4D"/>
++</vector>
+diff --git a/packages/SystemUI/res/values/strings.xml b/packages/SystemUI/res/values/strings.xml
+index 7ccb6b0..24862d6 100644
+--- a/packages/SystemUI/res/values/strings.xml
++++ b/packages/SystemUI/res/values/strings.xml
+@@ -2056,5 +2056,5 @@
+      can't verify user consent. [CHAR LIMIT=NONE] -->
+     <string name="touch_filtered_warning">Because an app is obscuring a permission request, Settings
+         can’t verify your response.</string>
+-
++	<string name="quick_settings_screen_shot_label">Screen shot</string>
+ </resources>
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
+index 990bfe9..4786511 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
+@@ -41,6 +41,7 @@ import com.android.systemui.qs.tiles.UserTile;
+ import com.android.systemui.qs.tiles.WifiTile;
+ import com.android.systemui.qs.tiles.WorkModeTile;
+ import com.android.systemui.qs.QSTileHost;
++import com.android.systemui.qs.tiles.ScreenShotTile;
+ 
+ public class QSFactoryImpl implements QSFactory {
+ 
+@@ -69,6 +70,7 @@ public class QSFactoryImpl implements QSFactory {
+         else if (tileSpec.equals("saver")) return new DataSaverTile(mHost);
+         else if (tileSpec.equals("night")) return new NightDisplayTile(mHost);
+         else if (tileSpec.equals("nfc")) return new NfcTile(mHost);
++		else if (tileSpec.equals("screenshot")) return new ScreenShotTile(mHost);
+         // Intent tiles.
+         else if (tileSpec.startsWith(IntentTile.PREFIX)) return IntentTile.create(mHost, tileSpec);
+         else if (tileSpec.startsWith(CustomTile.PREFIX)) return CustomTile.create(mHost, tileSpec);
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/ScreenShotTile.java b/packages/SystemUI/src/com/android/systemui/qs/tiles/ScreenShotTile.java
+new file mode 100644
+index 0000000..2e10a29
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/ScreenShotTile.java
+@@ -0,0 +1,96 @@
++/*
++ * Copyright (C) 2014 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.systemui.qs.tiles;
++
++import android.content.BroadcastReceiver;
++import android.content.Context;
++import android.content.Intent;
++import android.content.IntentFilter;
++import android.net.ConnectivityManager;
++import android.provider.Settings;
++import android.provider.Settings.Global;
++import android.service.quicksettings.Tile;
++import android.widget.Switch;
++
++import com.android.internal.logging.MetricsLogger;
++import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
++import com.android.systemui.R;
++import com.android.systemui.plugins.qs.QSTile.BooleanState;
++import com.android.systemui.qs.GlobalSetting;
++import com.android.systemui.qs.QSHost;
++import com.android.systemui.qs.tileimpl.QSTileImpl;
++
++/** Quick settings tile: Airplane mode **/
++public class ScreenShotTile extends QSTileImpl<BooleanState> {
++    private final Icon mIcon =
++            ResourceIcon.get(R.drawable.ic_signal_airplane);
++    private final GlobalSetting mSetting;
++
++    private boolean mListening;
++
++    public ScreenShotTile(QSHost host) {
++        super(host);
++
++        mSetting = new GlobalSetting(mContext, mHandler, Global.AIRPLANE_MODE_ON) {
++            @Override
++            protected void handleValueChanged(int value) {
++                handleRefreshState(value);
++            }
++        };
++    }
++
++    @Override
++    public BooleanState newTileState() {
++        return new BooleanState();
++    }
++
++    @Override
++    public void handleClick() {
++        android.util.Log.d("Sunhao","-------ScreenShotTile-->handleClick");
++		Intent intent=new Intent("android.intent.action.SCREENSHOT");
++        mContext.sendBroadcast(intent);
++    }
++
++    @Override
++    public Intent getLongClickIntent() {
++		return null;
++    }
++
++    @Override
++    public CharSequence getTileLabel() {
++        return mContext.getString(R.string.quick_settings_screen_shot_label);
++    }
++
++    @Override
++    protected void handleUpdateState(BooleanState state, Object arg) {
++        
++    }
++
++    @Override
++    public int getMetricsCategory() {
++        return MetricsEvent.QS_AIRPLANEMODE;
++    }
++
++    @Override
++    protected String composeChangeAnnouncement() {
++        return null;
++    }
++
++    public void handleSetListening(boolean listening) {
++        
++    }
++}

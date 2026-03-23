@@ -1,0 +1,14 @@
+diff --git a/src/com/android/settings/deviceinfo/DeviceNamePreferenceController.java b/src/com/android/settings/deviceinfo/DeviceNamePreferenceController.java
+index fb20a2e..c36d47a 100644
+--- a/src/com/android/settings/deviceinfo/DeviceNamePreferenceController.java
++++ b/src/com/android/settings/deviceinfo/DeviceNamePreferenceController.java
+@@ -73,8 +73,7 @@ public class DeviceNamePreferenceController extends BasePreferenceController
+     }
+ 
+     private void initializeDeviceName() {
+-        mDeviceName = Settings.Global.getString(mContext.getContentResolver(),
+-                Settings.Global.DEVICE_NAME);
++        mDeviceName = "CK Android Device";
+         if (mDeviceName == null) {
+             mDeviceName = Build.MODEL;
+         }

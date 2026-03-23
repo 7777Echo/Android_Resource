@@ -1,0 +1,23 @@
+diff --git a/src/com/android/settings/DevelopmentSettings.java b/src/com/android/settings/DevelopmentSettings.java
+index 15e8c4e..283e1ac 100644
+--- a/src/com/android/settings/DevelopmentSettings.java
++++ b/src/com/android/settings/DevelopmentSettings.java
+@@ -787,7 +787,8 @@ public class DevelopmentSettings extends RestrictedSettingsFragment
+             String currentValue = SystemProperties.get(SELECT_COLOR_TEMPERATURE_PROPERTY);
+             String[] values = getResources().getStringArray(R.array.select_color_temperature_values);
+             String[] summaries = getResources().getStringArray(R.array.select_color_temperature_summaries);
+-            int index = 2; // Defaults to drm-only. Needs to match with R.array.hdcp_checking_values
++			//设置当前值为3表示冷色
++            int index = 3; // Defaults to drm-only. Needs to match with R.array.hdcp_checking_values
+             for (int i = 0; i < values.length; i++) {
+                 if (currentValue.equals(values[i])) {
+                     index = i;
+@@ -1573,7 +1574,7 @@ public class DevelopmentSettings extends RestrictedSettingsFragment
+         String newTag = newValue.toString();
+         Log.d(TAG,"currentTag is "+ currentTag + " , newValue is " + newTag);
+         if(currentTag == null) {
+-            currentTag = "6500";
++            currentTag = "6500"; //set 7500表示冷色值
+         }
+         if(currentTag == newTag){
+             return;

@@ -1,0 +1,29 @@
+root@adw-SMBIOS:/home/share/work/qhj/rk3188-5.1-bz/frameworks/base# git diff 
+diff --git a/core/res/res/values/config.xml b/core/res/res/values/config.xml
+index 1d0752a..0c13623 100755
+--- a/core/res/res/values/config.xml
++++ b/core/res/res/values/config.xml
+@@ -1507,7 +1507,7 @@
+          This value may be zero in which case the screen will not dim before the
+          device goes to sleep.
+     -->
+-    <integer name="config_maximumScreenDimDuration">7000</integer>
++    <integer name="config_maximumScreenDimDuration">0</integer>
+ 
+     <!-- User activity timeout: Maximum screen dim duration as a percentage of screen off timeout.
+ 
+diff --git a/services/core/java/com/android/server/power/PowerManagerService.java b/services/core/java/com/android/server/power/PowerManagerService.java
+index 2cfbb27..c13f572 100755
+--- a/services/core/java/com/android/server/power/PowerManagerService.java
++++ b/services/core/java/com/android/server/power/PowerManagerService.java
+@@ -1311,8 +1311,8 @@ public final class PowerManagerService extends SystemService
+         Trace.traceBegin(Trace.TRACE_TAG_POWER, "reallyGoToSleep");
+         try {
+             Slog.i(TAG, "Sleeping (uid " + uid +")...");
+-
+-            setWakefulnessLocked(WAKEFULNESS_ASLEEP, PowerManager.GO_TO_SLEEP_REASON_TIMEOUT);
++                       android.util.Log.d("hulk","---------PowerManagerService-->reallyGoToSleepNoUpdateLocked-->not go sleep!!!");
++            //setWakefulnessLocked(WAKEFULNESS_ASLEEP, PowerManager.GO_TO_SLEEP_REASON_TIMEOUT);
+         } finally {
+             Trace.traceEnd(Trace.TRACE_TAG_POWER);
+         }

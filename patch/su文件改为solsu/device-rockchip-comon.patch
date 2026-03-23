@@ -1,0 +1,14 @@
+diff --git a/rootservice/rootservice.mk b/rootservice/rootservice.mk
+index 85d7821..5d926a6 100755
+--- a/rootservice/rootservice.mk
++++ b/rootservice/rootservice.mk
+@@ -5,7 +5,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
+ PRODUCT_COPY_FILES += \
+     $(CUR_PATH)/bin/rootservice:/vendor/bin/rootservice \
+     $(CUR_PATH)/bin/rootsudaemon.sh:/vendor/bin/rootsudaemon.sh \
+-    $(CUR_PATH)/xbin/daemonsu:/system/xbin/daemonsu \
+-    $(CUR_PATH)/xbin/su:/system/xbin/su \
++	$(CUR_PATH)/xbin/daemonsu:/system/xbin/daemonsu \
++    $(CUR_PATH)/xbin/su:/system/xbin/solsu \
+     $(CUR_PATH)/xbin/supolicy:/system/xbin/supolicy \
+     $(CUR_PATH)/lib/libsupol.so:/system/lib/libsupol.so

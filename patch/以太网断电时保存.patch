@@ -1,0 +1,47 @@
+commit 326598df453324d9f769b5d4bf7d58c8485e92a0
+Author: zzj <997618843@qq.com>
+Date:   Thu Aug 24 16:55:45 2023 +0800
+
+    Sunhao:保证以太网数据及时写入防止掉电不保存
+    
+    Change-Id: I7a9965ecc587ed7f114894135355c8625046aa22
+
+diff --git a/services/core/java/com/android/server/net/DelayedDiskWrite.java b/services/core/java/com/android/server/net/DelayedDiskWrite.java
+index 8f09eb7..367e213 100644
+--- a/services/core/java/com/android/server/net/DelayedDiskWrite.java
++++ b/services/core/java/com/android/server/net/DelayedDiskWrite.java
+@@ -25,6 +25,7 @@ import java.io.BufferedOutputStream;
+ import java.io.DataOutputStream;
+ import java.io.FileOutputStream;
+ import java.io.IOException;
++import java.io.FileDescriptor;
+ 
+ public class DelayedDiskWrite {
+     private HandlerThread mDiskWriteHandlerThread;
+@@ -65,10 +66,15 @@ public class DelayedDiskWrite {
+ 
+     private void doWrite(String filePath, Writer w, boolean open) {
+         DataOutputStream out = null;
++        FileOutputStream  file = null;
++        FileDescriptor fd =null;
++		Log.d(TAG,"qhj:doWrite.................0");
+         try {
+             if (open) {
+-                out = new DataOutputStream(new BufferedOutputStream(
+-                        new FileOutputStream(filePath)));
++                Log.d(TAG,"qhj:doWrite filePath:"+filePath);
++                file = new FileOutputStream(filePath);
++                fd = file.getFD();
++                out = new DataOutputStream(new BufferedOutputStream(file));
+             }
+             w.onWriteCalled(out);
+         } catch (IOException e) {
+@@ -76,6 +82,8 @@ public class DelayedDiskWrite {
+         } finally {
+             if (out != null) {
+                 try {
++                    out.flush();
++                    fd.sync();
+                     out.close();
+                 } catch (Exception e) {}
+             }

@@ -1,0 +1,283 @@
+commit ef4fb5b0b16f76224c4d1348e4e0ace89578e9e7
+Author: huangke <59305882@qq.com>
+Date:   Fri Jul 9 19:54:56 2021 +0800
+
+    8.1_状态栏添加隐藏状态栏按键和电源按键
+
+diff --git a/packages/SystemUI/res/drawable/ic_sysbar_hide.png b/packages/SystemUI/res/drawable/ic_sysbar_hide.png
+new file mode 100644
+index 0000000..5d79cd7
+Binary files /dev/null and b/packages/SystemUI/res/drawable/ic_sysbar_hide.png differ
+diff --git a/packages/SystemUI/res/drawable/ic_sysbar_power_button.png b/packages/SystemUI/res/drawable/ic_sysbar_power_button.png
+new file mode 100644
+index 0000000..7318dd4
+Binary files /dev/null and b/packages/SystemUI/res/drawable/ic_sysbar_power_button.png differ
+diff --git a/packages/SystemUI/res/layout/custom_bar_power.xml b/packages/SystemUI/res/layout/custom_bar_power.xml
+new file mode 100644
+index 0000000..ca6e6c5
+--- /dev/null
++++ b/packages/SystemUI/res/layout/custom_bar_power.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2016 The Android Open Source Project
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++
++	
++<com.android.systemui.statusbar.policy.KeyButtonView
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:systemui="http://schemas.android.com/apk/res-auto"
++    android:id="@+id/power"
++    android:layout_width="@dimen/navigation_key_width"
++    android:layout_height="match_parent"
++    android:layout_weight="0"
++	systemui:keyCode="26"
++    android:scaleType="center"
++    android:contentDescription="@string/accessibility_bar_power"
++    android:paddingStart="@dimen/navigation_key_padding"
++    android:paddingEnd="@dimen/navigation_key_padding"
++    />
+diff --git a/packages/SystemUI/res/layout/hide_show.xml b/packages/SystemUI/res/layout/hide_show.xml
+new file mode 100644
+index 0000000..7744b4c
+--- /dev/null
++++ b/packages/SystemUI/res/layout/hide_show.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2016 The Android Open Source Project
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++
++<com.android.systemui.statusbar.policy.KeyButtonView
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:systemui="http://schemas.android.com/apk/res-auto"
++    android:id="@+id/hide"
++    android:layout_width="@dimen/navigation_key_width"
++    android:layout_height="match_parent"
++    android:layout_weight="0"
++    systemui:keyCode="142"
++    android:scaleType="center"
++    android:contentDescription="@string/accessibility_back"
++    android:paddingStart="@dimen/navigation_key_padding"
++    android:paddingEnd="@dimen/navigation_key_padding"
++    />
++
+diff --git a/packages/SystemUI/res/values-sw372dp/config.xml b/packages/SystemUI/res/values-sw372dp/config.xml
+index f66ba9c..5574b98 100644
+--- a/packages/SystemUI/res/values-sw372dp/config.xml
++++ b/packages/SystemUI/res/values-sw372dp/config.xml
+@@ -21,5 +21,5 @@
+      for different hardware and product builds. -->
+ <resources>
+     <!-- Nav bar button default ordering/layout -->
+-    <string name="config_navBarLayout" translatable="false">left;volume_sub,back,home,recent,volume_add,screenshot;right</string>
++    <string name="config_navBarLayout" translatable="false">left;hide,volume_sub,back,home,recent,volume_add,power,screenshot;right</string>
+ </resources>
+diff --git a/packages/SystemUI/res/values-sw600dp/config.xml b/packages/SystemUI/res/values-sw600dp/config.xml
+index d5c4303..8807b9a 100644
+--- a/packages/SystemUI/res/values-sw600dp/config.xml
++++ b/packages/SystemUI/res/values-sw600dp/config.xml
+@@ -34,7 +34,7 @@
+     <bool name="config_keyguardUserSwitcher">true</bool>
+ 
+     <!-- Nav bar button default ordering/layout -->
+-    <string name="config_navBarLayout" translatable="false">left;volume_sub,back,home,recent,volume_add,screenshot;right</string>
++    <string name="config_navBarLayout" translatable="false">left;hide,volume_sub,back,home,recent,volume_add,power,screenshot;right</string>
+ 
+     <!-- Animation duration when using long press on recents to dock -->
+     <integer name="long_press_dock_anim_duration">290</integer>
+diff --git a/packages/SystemUI/res/values-sw900dp/config.xml b/packages/SystemUI/res/values-sw900dp/config.xml
+index f957d6e..a2dd9c7 100755
+--- a/packages/SystemUI/res/values-sw900dp/config.xml
++++ b/packages/SystemUI/res/values-sw900dp/config.xml
+@@ -19,6 +19,6 @@
+ <resources>
+ 
+     <!-- Nav bar button default ordering/layout -->
+-    <string name="config_navBarLayout" translatable="false">left;volume_sub,back,home,recent,volume_add,screenshot;right</string>
++    <string name="config_navBarLayout" translatable="false">left;hide,volume_sub,back,home,recent,volume_add,power,screenshot;right</string>
+ 
+ </resources>
+diff --git a/packages/SystemUI/res/values/config.xml b/packages/SystemUI/res/values/config.xml
+index fd3aed1..c0c61ae 100644
+--- a/packages/SystemUI/res/values/config.xml
++++ b/packages/SystemUI/res/values/config.xml
+@@ -320,7 +320,7 @@
+     <string name="config_systemUIFactoryComponent" translatable="false">com.android.systemui.SystemUIFactory</string>
+ 
+     <!-- Nav bar button default ordering/layout -->
+-    <string name="config_navBarLayout" translatable="false">left;volume_sub,back,home,recent,volume_add,screenshot;right</string>
++    <string name="config_navBarLayout" translatable="false">left;hide,volume_sub,back,home,recent,volume_add,power,screenshot;right</string>
+ 
+     <bool name="quick_settings_show_full_alarm">false</bool>
+ 
+diff --git a/packages/SystemUI/res/values/strings.xml b/packages/SystemUI/res/values/strings.xml
+index 7ccb6b0..2de98b2 100644
+--- a/packages/SystemUI/res/values/strings.xml
++++ b/packages/SystemUI/res/values/strings.xml
+@@ -2056,5 +2056,6 @@
+      can't verify user consent. [CHAR LIMIT=NONE] -->
+     <string name="touch_filtered_warning">Because an app is obscuring a permission request, Settings
+         can’t verify your response.</string>
+-
++	<string name="accessibility_bar_hide">Hide</string>
++	<string name="accessibility_bar_power">Power</string>
+ </resources>
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarInflaterView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarInflaterView.java
+index 6a1571e..43dc974 100755
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarInflaterView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarInflaterView.java
+@@ -59,6 +59,8 @@ public class NavigationBarInflaterView extends FrameLayout
+ 
+     public static final String MENU_IME = "menu_ime";
+     public static final String BACK = "back";
++	public static final String HIDE = "hide";
++	public static final String POWER = "power";
+     public static final String HOME = "home";
+     public static final String RECENT = "recent";
+     public static final String NAVSPACE = "space";
+@@ -342,7 +344,11 @@ public class NavigationBarInflaterView extends FrameLayout
+         }
+         if (HOME.equals(button)) {
+             v = inflater.inflate(R.layout.home, parent, false);
+-        } else if (BACK.equals(button)) {
++        } else if (HIDE.equals(button)){// add by wfh for hide navigationBar
++			v = inflater.inflate(R.layout.hide_show, parent, false);
++		}else if (POWER.equals(button)){
++			v = inflater.inflate(R.layout.custom_bar_power, parent, false);
++		}else if (BACK.equals(button)) {
+             v = inflater.inflate(R.layout.back, parent, false);
+         } else if (RECENT.equals(button)) {
+             v = inflater.inflate(R.layout.recent_apps, parent, false);
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarView.java
+index bb24572..277a7d0 100755
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarView.java
+@@ -96,6 +96,8 @@ public class NavigationBarView extends FrameLayout implements PluginListener<Nav
+     private KeyButtonDrawable mVolumeAddIcon;
+     private KeyButtonDrawable mVolumeSubIcon;
+     private KeyButtonDrawable mScreenshotIcon;
++	private KeyButtonDrawable mHideIcon;
++	private KeyButtonDrawable mPower;
+ 
+     private GestureHelper mGestureHelper;
+     private DeadZone mDeadZone;
+@@ -235,6 +237,8 @@ public class NavigationBarView extends FrameLayout implements PluginListener<Nav
+         mButtonDispatchers.put(R.id.screenshot, new ButtonDispatcher(R.id.screenshot));
+         mButtonDispatchers.put(R.id.volume_add, new ButtonDispatcher(R.id.volume_add));
+         mButtonDispatchers.put(R.id.volume_sub, new ButtonDispatcher(R.id.volume_sub));
++		mButtonDispatchers.put(R.id.hide, new ButtonDispatcher(R.id.hide));
++		mButtonDispatchers.put(R.id.power, new ButtonDispatcher(R.id.power));
+     }
+ 
+     public BarTransitions getBarTransitions() {
+@@ -290,6 +294,14 @@ public class NavigationBarView extends FrameLayout implements PluginListener<Nav
+         return mButtonDispatchers.get(R.id.screenshot);
+     }
+ 
++	public ButtonDispatcher getHideButton() {
++        return mButtonDispatchers.get(R.id.hide);
++    }
++
++	public ButtonDispatcher getPower() {
++        return mButtonDispatchers.get(R.id.power);
++    }
++
+     public ButtonDispatcher getVolumeAddButton() {
+         return mButtonDispatchers.get(R.id.volume_add);
+     }
+@@ -361,6 +373,8 @@ public class NavigationBarView extends FrameLayout implements PluginListener<Nav
+             mVolumeAddIcon = getDrawable(ctx, R.drawable.ic_sysbar_volume_add, R.drawable.ic_sysbar_volume_add_dark);
+             mVolumeSubIcon = getDrawable(ctx, R.drawable.ic_sysbar_volume_sub, R.drawable.ic_sysbar_volume_sub_dark);
+             mScreenshotIcon = getDrawable(ctx, R.drawable.ic_sysbar_capture, R.drawable.ic_sysbar_capture_dark);
++			mHideIcon= getDrawable(ctx, R.drawable.ic_sysbar_hide, R.drawable.ic_sysbar_hide);
++			mPower= getDrawable(ctx, R.drawable.ic_sysbar_power_button, R.drawable.ic_sysbar_power_button);
+ 
+             int dualToneDarkTheme = Utils.getThemeAttr(ctx, R.attr.darkIconTheme);
+             int dualToneLightTheme = Utils.getThemeAttr(ctx, R.attr.lightIconTheme);
+@@ -439,6 +453,8 @@ public class NavigationBarView extends FrameLayout implements PluginListener<Nav
+         getVolumeAddButton().setImageDrawable(mVolumeAddIcon);
+         getVolumeSubButton().setImageDrawable(mVolumeSubIcon);
+         getScreenshotButton().setImageDrawable(mScreenshotIcon);
++		getHideButton().setImageDrawable(mHideIcon);
++		getPower().setImageDrawable(mPower);
+ 
+         updateRecentsIcon();
+ 
+@@ -502,6 +518,8 @@ public class NavigationBarView extends FrameLayout implements PluginListener<Nav
+         getBackButton().setVisibility(disableBack      ? View.INVISIBLE : View.VISIBLE);
+         getHomeButton().setVisibility(disableHome      ? View.INVISIBLE : View.VISIBLE);
+         getRecentsButton().setVisibility(disableRecent ? View.INVISIBLE : View.VISIBLE);
++		getHideButton().setVisibility(disableHome      ? View.INVISIBLE : View.VISIBLE);
++		getPower().setVisibility(disableHome      ? View.INVISIBLE : View.VISIBLE);
+     }
+ 
+     private boolean inLockTask() {
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index ff97a00..eeb4f31a 100755
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -841,6 +841,8 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     private String mstate = null;
+     private float mdeltax, mdeltay;
+     boolean keydown;
++	private static final String UNHIDE_SYSTEMBAR= "com.outform.unhidebar";
++	private static final String HIDE_SYSTEMBAR= "com.outform.hidebar";
+ 
+     public Handler mKeyMouseHandler = new Handler() {
+         public void handleMessage(Message msg) {
+@@ -1492,6 +1494,9 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 case SHORT_PRESS_POWER_NOTHING:
+                     break;
+                 case SHORT_PRESS_POWER_GO_TO_SLEEP:
++					Intent intent_off = new Intent ("android.intent.adw.action.poweroff");
++					intent_off.addFlags(0x01000000);
++					mContext.sendBroadcast(intent_off);
+                     goToSleep(eventTime, PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);
+                     break;
+                 case SHORT_PRESS_POWER_REALLY_GO_TO_SLEEP:
+@@ -2118,6 +2123,8 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                     }
+                     @Override
+                     public void onSwipeFromBottom() {
++						Intent unhidebar = new Intent(UNHIDE_SYSTEMBAR);
++						context.sendBroadcast(unhidebar);
+                         if (mNavigationBar != null && mNavigationBarPosition == NAV_BAR_BOTTOM) {
+                             requestTransientBars(mNavigationBar);
+                         }
+@@ -3560,7 +3567,12 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 }
+             }
+             return -1;
+-        } else if (keyCode == KeyEvent.KEYCODE_MENU) {
++        } else if(keyCode == KeyEvent.KEYCODE_F12){// added by wfh
++			Log.d("SVVV","-------------statusbar_hidebar_is_down!!!");
++			Intent hidebar = new Intent(HIDE_SYSTEMBAR);
++            mContext.sendBroadcast(hidebar);
++            return -1;
++        }else if (keyCode == KeyEvent.KEYCODE_MENU) {
+             // Hijack modified menu keys for debugging features
+             final int chordBug = KeyEvent.META_SHIFT_ON;
+ 

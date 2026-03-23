@@ -1,0 +1,83 @@
+commit c0bf44f934ab31a62069e2df6f390680e955bc3f
+Author: huangke <59305882@qq.com>
+Date:   Fri Feb 24 01:36:45 2017 +0800
+
+    --伪静默安装_byqhj--
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index acab014..b943d86 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -25,6 +25,7 @@
+ 
+         <activity android:name=".PackageInstallerActivity"
+                 android:configChanges="orientation|keyboardHidden|screenSize"
++                android:theme="@android:style/Theme.NoDisplay"      
+                 android:excludeFromRecents="true">
+             <intent-filter>
+                 <action android:name="android.intent.action.VIEW" />
+@@ -47,6 +48,7 @@
+ 
+         <activity android:name=".InstallAppProgress"
+                 android:configChanges="orientation|keyboardHidden|screenSize"
++                android:theme="@android:style/Theme.NoDisplay"
+                 android:exported="false" />
+ 
+         <activity android:name=".UninstallerActivity"
+diff --git a/src/com/android/packageinstaller/InstallAppProgress.java b/src/com/android/packageinstaller/InstallAppProgress.java
+index d51cab1..73a8f9a 100755
+--- a/src/com/android/packageinstaller/InstallAppProgress.java
++++ b/src/com/android/packageinstaller/InstallAppProgress.java
+@@ -109,6 +109,9 @@ public class InstallAppProgress extends Activity implements View.OnClickListener
+                                 enabled = true;
+                             }
+                         }
++                        
++                        InstallAppProgress.this.startActivity(mLaunchIntent);
++                        finish();
+                         if (enabled) {
+                             mLaunchButton.setOnClickListener(InstallAppProgress.this);
+                         } else {
+diff --git a/src/com/android/packageinstaller/PackageInstallerActivity.java b/src/com/android/packageinstaller/PackageInstallerActivity.java
+index e600dd8..c74e264 100644
+--- a/src/com/android/packageinstaller/PackageInstallerActivity.java
++++ b/src/com/android/packageinstaller/PackageInstallerActivity.java
+@@ -536,6 +536,38 @@ public class PackageInstallerActivity extends Activity implements OnCancelListen
+ 
+         //set view
+         setContentView(R.layout.install_start);
++                            // Start subactivity to actually install the application
++                    Intent newIntent = new Intent();
++                    newIntent.putExtra(PackageUtil.INTENT_ATTR_APPLICATION_INFO,
++                            mPkgInfo.applicationInfo);
++                    newIntent.setData(mPackageURI);
++                    newIntent.setClass(this, InstallAppProgress.class);
++                    newIntent.putExtra(InstallAppProgress.EXTRA_MANIFEST_DIGEST, mPkgDigest);
++                    newIntent.putExtra(
++                            InstallAppProgress.EXTRA_INSTALL_FLOW_ANALYTICS, mInstallFlowAnalytics);
++                    String installerPackageName = getIntent().getStringExtra(
++                            Intent.EXTRA_INSTALLER_PACKAGE_NAME);
++                    if (mOriginatingURI != null) {
++                        newIntent.putExtra(Intent.EXTRA_ORIGINATING_URI, mOriginatingURI);
++                    }
++                    if (mReferrerURI != null) {
++                        newIntent.putExtra(Intent.EXTRA_REFERRER, mReferrerURI);
++                    }
++                    if (mOriginatingUid != VerificationParams.NO_UID) {
++                        newIntent.putExtra(Intent.EXTRA_ORIGINATING_UID, mOriginatingUid);
++                    }
++                    if (installerPackageName != null) {
++                        newIntent.putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME,
++                                installerPackageName);
++                    }
++                    if (getIntent().getBooleanExtra(Intent.EXTRA_RETURN_RESULT, false)) {
++                        newIntent.putExtra(Intent.EXTRA_RETURN_RESULT, true);
++                        newIntent.addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT);
++                    }
++                    if(localLOGV) Log.i(TAG, "downloaded app uri="+mPackageURI);
++                    startActivity(newIntent);
++                    finish();
++                    
+         mInstallConfirm = findViewById(R.id.install_confirm_panel);
+         mInstallConfirm.setVisibility(View.INVISIBLE);
+         PackageUtil.initSnippetForNewApp(this, as, R.id.app_snippet);

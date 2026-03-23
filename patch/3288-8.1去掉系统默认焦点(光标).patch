@@ -1,0 +1,26 @@
+diff --git a/core/java/android/view/View.java b/core/java/android/view/View.java
+index 7a56a35..7002afe 100644
+--- a/core/java/android/view/View.java
++++ b/core/java/android/view/View.java
+@@ -10851,18 +10851,18 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
+         // need to be focusable
+         if ((mViewFlags & FOCUSABLE) != FOCUSABLE
+                 || (mViewFlags & VISIBILITY_MASK) != VISIBLE) {
+-            return false;
++            return true;
+         }
+ 
+         // need to be focusable in touch mode if in touch mode
+         if (isInTouchMode() &&
+             (FOCUSABLE_IN_TOUCH_MODE != (mViewFlags & FOCUSABLE_IN_TOUCH_MODE))) {
+-               return false;
++               return true;
+         }
+ 
+         // need to not have any parents blocking us
+         if (hasAncestorThatBlocksDescendantFocus()) {
+-            return false;
++            return true;
+         }
+ 
+         handleFocusGainInternal(direction, previouslyFocusedRect);

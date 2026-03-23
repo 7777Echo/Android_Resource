@@ -1,0 +1,35 @@
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index 3db9c85..9192b86 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -1171,20 +1171,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 case SHORT_PRESS_POWER_NOTHING:
+                     break;
+                 case SHORT_PRESS_POWER_GO_TO_SLEEP:
+-                    String product = SystemProperties.get("ro.target.product","");
+-                    if (!TextUtils.isEmpty(product) && (product.equals("box") || product.equals("atv"))) {
+-                        int powerKey = SystemProperties.getInt("persist.sys.power_key",0);
+-                        Slog.i("ROCKCHIP", "powerKey = " + powerKey);
+-                        if (powerKey == 1) {
+-                            shutDown();
+-                        } else if (powerKey == 2) {
+-                            reboot();
+-                        } else {
+-                            goToSleep(eventTime, PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);
+-                        }
+-                    } else {
+-                        goToSleep(eventTime, PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);
+-                    }
++                    shutDown();
+                     break;
+                 case SHORT_PRESS_POWER_REALLY_GO_TO_SLEEP:
+                     goToSleepFromPowerButton(eventTime, PowerManager.GO_TO_SLEEP_FLAG_NO_DOZE);
+@@ -1340,7 +1327,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 mPowerKeyHandled = true;
+                 performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, false,
+                         "Power - Long Press - Global Actions");
+-                showGlobalActionsInternal();
++                 shutDown();
+                 break;
+             case LONG_PRESS_POWER_SHUT_OFF:
+             case LONG_PRESS_POWER_SHUT_OFF_NO_CONFIRM:

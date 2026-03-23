@@ -1,0 +1,85 @@
+diff --git a/src/com/android/launcher3/Launcher.java b/src/com/android/launcher3/Launcher.java
+index ca642ef..b663075 100755
+--- a/src/com/android/launcher3/Launcher.java
++++ b/src/com/android/launcher3/Launcher.java
+@@ -136,7 +136,7 @@ import java.util.Collections;
+ import java.util.HashMap;
+ import java.util.HashSet;
+ import java.util.List;
+-
++import com.android.launcher3.userevent.nano.LauncherLogProto;
+ /**
+  * Default launcher application.
+  */
+@@ -1605,6 +1605,27 @@ public class Launcher extends Activity
+         }
+     };
+ 
++
++    //Launcher主界面按下遥控Home键进入allapp界面 && 其他界面按下遥控Home键返回主界面
++    private final BroadcastReceiver mHoneDownReceiver = new BroadcastReceiver() {
++        @Override
++        public void onReceive(Context context, Intent intent) {
++			if(!isAppsViewVisible()){//如果不处于app可见，则进入
++				getUserEventDispatcher().logActionOnContainer( 
++				            LauncherLogProto.Action.FLING,
++                            LauncherLogProto.Action.UP,
++                            LauncherLogProto.HOTSEAT);
++               showAppsView(true /* animated */,
++                    false /* updatePredictedApps */, false /* focusSearchBar */);
++					 Log.e("FangZheng","......access all app list........");
++			}else{
++				onBackPressed();//如果处于所有app界面则返回
++				 Log.e("FangZheng","......back Launcher........");
++			}
++						
++        }
++    };
++
+     @Override
+     public void onAttachedToWindow() {
+         super.onAttachedToWindow();
+@@ -1614,6 +1635,7 @@ public class Launcher extends Activity
+         filter.addAction(Intent.ACTION_SCREEN_OFF);
+         filter.addAction(Intent.ACTION_USER_PRESENT);
+         registerReceiver(mReceiver, filter);
++		registerReceiver(mHoneDownReceiver, new IntentFilter("android.adw.home.onkeydown"));
+         FirstFrameAnimatorHelper.initializeDrawListener(getWindow().getDecorView());
+         mAttached = true;
+         mVisible = true;
+
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -160,7 +160,7 @@ import java.io.IOException;
+ import java.io.PrintWriter;
+ import java.util.HashSet;
+ import java.util.List;
+-
++import android.app.ActivityManager.RunningTaskInfo;
+ import android.os.Parcel;
+ import com.android.server.am.ActivityStackSupervisor;
+ /**
+@@ -3289,9 +3292,23 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+         // it handle it, because that gives us the correct 5 second
+         // timeout.
+         if (keyCode == KeyEvent.KEYCODE_HOME) {
+-
++              Log.d("FangZheng","------key home------------");
+             // If we have released the home key, and didn't do anything else
+             // while it was pressed, then it is time to go home!
++		ActivityManager manager = (ActivityManager) mContext.getSystemService(Context.ACTIVITY_SERVICE);
++        RunningTaskInfo info = manager.getRunningTasks(1).get(0);
++        String packagename_sh = info.topActivity.getPackageName();
++        if(packagename_sh.equals("com.android.launcher3")){
++             Log.d("FangZheng","fz is in launcher to take allapp!");
++             Intent allapp = new Intent();
++             allapp.setAction("android.adw.home.onkeydown");
++             allapp.addFlags(0x01000000);
++             mContext.sendBroadcast(allapp);
++        }else{
++             Log.d("FangZheng","fz is not in launcher to go home!");
++             // Go home!
++        }
++		
+             if (!down) {
+                 cancelPreloadRecentApps();
+ 

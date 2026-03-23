@@ -1,0 +1,23 @@
+commit 8d44c34174c2c9bbf239c7865fce423fb47aeb48
+Author: zzj <997618843@qq.com>
+Date:   Sun Apr 28 14:54:35 2024 +0800
+
+    FangZheng:记录U盘插拔广播
+    
+    Change-Id: Ia226f8dc5cf9988dde2ccfa40c00c2a040046c94
+
+diff --git a/services/usb/java/com/android/server/usb/UsbDeviceManager.java b/services/usb/java/com/android/server/usb/UsbDeviceManager.java
+index 06f73a2..3af74df 100644
+--- a/services/usb/java/com/android/server/usb/UsbDeviceManager.java
++++ b/services/usb/java/com/android/server/usb/UsbDeviceManager.java
+@@ -324,8 +324,10 @@ public class UsbDeviceManager implements ActivityTaskManagerInternal.ScreenObser
+                         .getDeviceList().entrySet().iterator();
+                 if (intent.getAction().equals(UsbManager.ACTION_USB_DEVICE_ATTACHED)) {
+                     mHandler.sendMessage(MSG_UPDATE_HOST_STATE, devices, true);
++					 Slog.e("FangZheng", "----------U falsh device successfull----------");
+                 } else {
+                     mHandler.sendMessage(MSG_UPDATE_HOST_STATE, devices, false);
++					 Slog.e("FangZheng", "----------U falsh device failed----------");
+                 }
+             }
+         };

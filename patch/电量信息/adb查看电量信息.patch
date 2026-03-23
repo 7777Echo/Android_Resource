@@ -1,0 +1,39 @@
+diff --git a/services/core/java/com/android/server/BatteryService.java b/services/core/java/com/android/server/BatteryService.java
+index 6a9f5b6..a97c3da 100644
+--- a/services/core/java/com/android/server/BatteryService.java
++++ b/services/core/java/com/android/server/BatteryService.java
+@@ -1004,20 +1004,20 @@ public final class BatteryService extends SystemService {
+                 if (mUpdatesStopped) {
+                     pw.println("  (UPDATES STOPPED -- use 'reset' to restart)");
+                 }
+-                pw.println("  AC powered: " + mHealthInfo.chargerAcOnline);
+-                pw.println("  USB powered: " + mHealthInfo.chargerUsbOnline);
+-                pw.println("  Wireless powered: " + mHealthInfo.chargerWirelessOnline);
+-                pw.println("  Max charging current: " + mHealthInfo.maxChargingCurrent);
+-                pw.println("  Max charging voltage: " + mHealthInfo.maxChargingVoltage);
+-                pw.println("  Charge counter: " + mHealthInfo.batteryChargeCounter);
+-                pw.println("  status: " + mHealthInfo.batteryStatus);
+-                pw.println("  health: " + mHealthInfo.batteryHealth);
+-                pw.println("  present: " + mHealthInfo.batteryPresent);
+-                pw.println("  level: " + mHealthInfo.batteryLevel);
+-                pw.println("  scale: " + BATTERY_SCALE);
+-                pw.println("  voltage: " + mHealthInfo.batteryVoltage);
+-                pw.println("  temperature: " + mHealthInfo.batteryTemperature);
+-                pw.println("  technology: " + mHealthInfo.batteryTechnology);
++                pw.println("  AC powered: " + "true");
++                pw.println("  USB powered: " + "false");
++                pw.println("  Wireless powered: " + "false");
++                pw.println("  Max charging current: " + "0");
++                pw.println("  Max charging voltage: " + "0");
++                pw.println("  Charge counter: " + "0");
++                pw.println("  status: " + "3");
++                pw.println("  health: " + "2");
++                pw.println("  present: " + "false");
++                pw.println("  level: " + "0");
++                pw.println("  scale: " + "100");
++                pw.println("  voltage: " + "0");
++                pw.println("  temperature: " + "");
++                pw.println("  technology: " + "");
+             } else {
+                 Shell shell = new Shell();
+                 shell.exec(mBinderService, null, fd, null, args, null, new ResultReceiver(null));

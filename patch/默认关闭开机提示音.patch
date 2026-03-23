@@ -1,0 +1,32 @@
+root@adw-All-Series:/home/share/work/hk/rk3288-7.1/src/frameworks/base# git show 9d41e4f80503b0ba9dab9c143bf16c8e9b759625
+commit 9d41e4f80503b0ba9dab9c143bf16c8e9b759625
+Author: teamViewerServer <teamViewer@xxx.com>
+Date:   Sat Sep 11 15:54:56 2021 +0800
+
+    7.1_默认关闭开机提示音
+
+diff --git a/packages/SettingsProvider/res/values/defaults.xml b/packages/SettingsProvider/res/values/defaults.xml
+index adf7158..98d46b4 100644
+--- a/packages/SettingsProvider/res/values/defaults.xml
++++ b/packages/SettingsProvider/res/values/defaults.xml
+@@ -69,6 +69,7 @@
+ 
+     <!-- user interface sound effects -->
+     <integer name="def_power_sounds_enabled">1</integer>
++       <integer name="def_charging_sounds_enabled">0</integer>
+     <string name="def_low_battery_sound" translatable="false">/system/media/audio/ui/LowBattery.ogg</string>
+     <integer name="def_dock_sounds_enabled">0</integer>
+     <integer name="def_dock_sounds_enabled_when_accessibility">0</integer>
+diff --git a/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java b/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+index 2f107d6..5a41b3d 100644
+--- a/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
++++ b/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+@@ -2664,6 +2664,8 @@ class DatabaseHelper extends SQLiteOpenHelper {
+                     R.string.def_trusted_sound);
+             loadIntegerSetting(stmt, Settings.Global.POWER_SOUNDS_ENABLED,
+                     R.integer.def_power_sounds_enabled);
++                       loadIntegerSetting(stmt, Settings.Global.CHARGING_SOUNDS_ENABLED,
++                                       R.integer.def_charging_sounds_enabled);
+             loadStringSetting(stmt, Settings.Global.LOW_BATTERY_SOUND,
+                     R.string.def_low_battery_sound);
+             loadIntegerSetting(stmt, Settings.Global.DOCK_SOUNDS_ENABLED,

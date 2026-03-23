@@ -1,0 +1,27 @@
+root@bogon:/home/share/work/sh/rk3566_c05/frameworks/base# git diff  services/core/java/com/android/server/wm/DisplayContent.java
+diff --git a/services/core/java/com/android/server/wm/DisplayContent.java b/services/core/java/com/android/server/wm/DisplayContent.java
+index 8c3a90673b06..b61130ed2b52 100755
+--- a/services/core/java/com/android/server/wm/DisplayContent.java
++++ b/services/core/java/com/android/server/wm/DisplayContent.java
+@@ -2395,6 +2395,21 @@ class DisplayContent extends WindowContainer<DisplayContent.DisplayChildWindowCo
+     @ScreenOrientation
+     @Override
+     int getOrientation() {
++               
++               int mrotation= Settings.System.getInt(mWmService.mContext.getContentResolver(),Settings.System.HDMI_ORIENTATION, -1);
++               android.util.Log.d("xiaolai","mrotation = " + mrotation);
++               if (mrotation > -1) {
++                       if (mrotation == 0) {
++                               return 0;
++                       }else if (mrotation == 90) {
++                               return 90;
++                       }else if (mrotation == 180) {
++                               return 180;
++                       }else if (mrotation == 270) {
++                               return 270;
++                       }
++               }
++
+         mLastOrientationSource = null;
+ 
+         if (mIgnoreRotationForApps) {

@@ -1,0 +1,40 @@
+  git命令
+  
+  git init  				在目录下新建git库
+  
+  git log                               查看修改的问题
+  git show xxxxxxxxx                    查看修改的代码
+  git show xxxxxxx>xxxx.path            把该文件以后缀为.patch存于该目录
+  
+  
+  git add  xxx/xxx/xxx/xxx.java（文件路径）    添加修改文件到缓存区     //  提交修改
+  
+  比如修改一个问题有 修改到java文件  也有修改到xml文件  就先git add  把这两个文件分别都添加到缓存区，然后在commit
+  git commit -m "-----xxxxxxx----"               提交缓存区的文件到git库      //打包补丁
+  
+  
+  git status                            查看缓存区文件及当前目录中已改变的文件
+  git diff xxxxxxx                      查看该文件的具体修改
+  git reset HEAD xxxxxx.xxx             回退缓存区 错误提交的文件
+  
+  
+  
+  . build/envsetup.sh                   进入主目录下搭建编译环境
+  make kernel.img -j5                   进入kernel目录下进行内核kernel的编译
+  chmod -R 777 xx/xx/xx/xx/             在主目录下获取具体目录的权限（xx/xx/xx/为具体目录）
+  mm -B                                 编译当前目录
+  mmm  ../../xx/xx/ -B                  编译指定路径（../../xx/xx/为指定的路径）
+  rm -rf rockdev/                       删除rockdev文件夹（里边包含img文件）
+  ./mkimage.sh                          代码打包
+  
+     patch -p1 < 001.patch						//将该目录下的001.patch打进去。(有时候会因为冲突打入失败，在打入补丁过程中提示输入N选择否等打入补丁完成后对比失败
+	 git apply -p1 < 001.patch                  //补丁中带so库文件的话。就不能使用 patch -p1 < 001.patch 命令进行打入补丁。需要使用 git apply -p1 < 001.patch
+   文件(失败文件会在git status状态下如：services/core/java/com/android/server/am/ActivityManagerService.java.orig))
+  
+  
+  
+  apt-get install vim					Linux安装某一工具(vim为具体的工具)
+  
+  
+  git中可以加入忽略文件权限的配置，具体如下：
+        $ git config core.filemode false

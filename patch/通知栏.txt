@@ -1,0 +1,41 @@
+diff --git a/services/core/java/com/android/server/pm/PackageManagerService.java b/services/core/java/com/android/server/pm/PackageManagerService.java
+index 092a0d31e16..27af33fead7 100755
+--- a/services/core/java/com/android/server/pm/PackageManagerService.java
++++ b/services/core/java/com/android/server/pm/PackageManagerService.java
+@@ -355,7 +355,7 @@ import java.util.concurrent.TimeUnit;
+ import java.util.concurrent.atomic.AtomicBoolean;
+ import java.util.concurrent.atomic.AtomicInteger;
+ import java.util.zip.GZIPInputStream;
+-
++import android.app.INotificationManager;
+ /**
+  * Keep track of all those APKs everywhere.
+  * <p>
+@@ -6902,6 +6902,9 @@ public class PackageManagerService extends IPackageManager.Stub
+             if (N == 1) {
+                 return query.get(0);
+             } else if (N > 1) {
++                               //关闭客户通知
++                               disableAppNotification("com.android.chrome");
++                               
+                 final boolean debug = ((intent.getFlags() & Intent.FLAG_DEBUG_LOG_RESOLUTION) != 0);
+                 // If there is more than one activity with the same priority,
+                 // then let the user decide between them.
+@@ -8357,6 +8360,17 @@ public class PackageManagerService extends IPackageManager.Stub
+         return resolveServiceInternal(intent, resolvedType, flags, userId, callingUid);
+     }
+ 
++
++      private void disableAppNotification(String packageName) {
++       INotificationManager mNotificationManager =INotificationManager.Stub.asInterface(ServiceManager.getService(Context.NOTIFICATION_SERVICE)); 
++try{
++       int uid=getPackageUid(packageName,0,UserHandle.USER_SYSTEM);
++       Log.i("fangzheng","dispaly"+packageName+"---->uid-->"+uid);
++       mNotificationManager.setNotificationsEnabledForPackage(packageName,uid,false);
++}catch(Exception e){
++}
++         }
++
+     private ResolveInfo resolveServiceInternal(Intent intent, String resolvedType, int flags,
+             int userId, int callingUid) {
+         if (!sUserManager.exists(userId)) return null;

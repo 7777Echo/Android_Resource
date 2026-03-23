@@ -1,0 +1,75 @@
+diff --git a/res/xml/ethernet_settings.xml b/res/xml/ethernet_settings.xml
+index 31899a8..1994c42 100644
+--- a/res/xml/ethernet_settings.xml
++++ b/res/xml/ethernet_settings.xml
+@@ -13,13 +13,13 @@
+         android:persistent="false"
+         android:disableDependentsState="true" />
+   -->
+-  <!--
++
+     <Preference
+         style="?android:preferenceInformationStyle"
+         android:key="ethernet_hw_addr"
+         android:summary="@string/device_info_default"
+         android:title="@string/ethernet_hw_addr" />
+-  -->
++
+     <!-- ethernet ip address -->
+     <Preference
+         style="?android:preferenceInformationStyle"
+diff --git a/src/com/android/settings/ethernet/EthernetSettings.java b/src/com/android/settings/ethernet/EthernetSettings.java
+index 57a2a5a..46298cc 100644
+--- a/src/com/android/settings/ethernet/EthernetSettings.java
++++ b/src/com/android/settings/ethernet/EthernetSettings.java
+@@ -98,6 +98,9 @@ import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
+ 
+ 
+ import com.android.settings.ethernet.ethernet_static_ip_dialog;
++import java.io.BufferedReader;
++import java.io.FileReader;
++import java.io.IOException;
+ 
+ public class EthernetSettings extends SettingsPreferenceFragment
+         implements DialogInterface.OnClickListener, Preference.OnPreferenceChangeListener {
+@@ -336,7 +339,7 @@ public class EthernetSettings extends SettingsPreferenceFragment
+ 
+     private void refreshUI() {
+ 
+-        //    setStringSummary(KEY_ETH_HW_ADDRESS,mEthHwAddress);
++        setStringSummary(KEY_ETH_HW_ADDRESS,mEthHwAddress);
+ 
+         setStringSummary(KEY_ETH_IP_ADDRESS, mEthIpAddress);
+         setStringSummary(KEY_ETH_NET_MASK, mEthNetmask);
+@@ -549,6 +552,7 @@ public class EthernetSettings extends SettingsPreferenceFragment
+      * TODO:
+      */
+     public void getEthInfo() {
++               mEthHwAddress= getEthMac();
+         /*
+         mEthHwAddress = mEthManager.getEthernetHwaddr(mEthManager.getEthernetIfaceName());
+         if (mEthHwAddress == null) mEthHwAddress = nullIpInfo;
+@@ -568,6 +572,23 @@ public class EthernetSettings extends SettingsPreferenceFragment
+             getEthInfoFromStaticIp();
+         }
+     }
++       public String getEthMac(){      
++        BufferedReader reader = null;
++        try {
++            reader = new BufferedReader(new FileReader("sys/class/net/eth0/address"));
++            return reader.readLine();
++        }catch (Exception e) {
++            Log.e(TAG, "open sys/class/net/eth0/address failed : " + e);
++            return "";
++        }finally {
++            try {
++                if (reader != null)
++                    reader.close();
++            } catch (IOException e) {
++                Log.e(TAG, "close sys/class/net/eth0/address failed : " + e);
++            }
++        }              
++       }
+ 
+     /*
+      * 

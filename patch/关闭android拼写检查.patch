@@ -1,0 +1,12 @@
+diff --git a/src/com/android/settings/inputmethod/SpellCheckersSettings.java b/src/com/android/settings/inputmethod/SpellCheckersSettings.java
+index 974f2c4..93b271a 100644
+--- a/src/com/android/settings/inputmethod/SpellCheckersSettings.java
++++ b/src/com/android/settings/inputmethod/SpellCheckersSettings.java
+@@ -73,6 +73,7 @@ public class SpellCheckersSettings extends SettingsPreferenceFragment
+         mCurrentSci = mTsm.getCurrentSpellChecker();
+         mEnabledScis = mTsm.getEnabledSpellCheckers();
+         populatePreferenceScreen();
++		Settings.Secure.putInt(getContentResolver(), Settings.Secure.SPELL_CHECKER_ENABLED,0);
+     }
+ 
+     private void populatePreferenceScreen() {

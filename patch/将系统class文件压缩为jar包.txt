@@ -1,0 +1,27 @@
+
+将编译出的class文件放到指定路径(比如framework/base目录下编译出的window.class目录：out\target\common\obj\JAVA_LIBRARIES\framework_intermediates\classes\android\view)
+
+新建指定文件夹(比如window.java类的路径是android/view  则建android/view/文件夹  将window.class放于view目录下)
+
+jar -cvf adw_api.jar android
+
+jar -cvf SystemProperties.jar android
+
+
+注意：android11 的class文件存放目录是：out/.soong/.intermediates/frameworks/base/android_system_merged_stubs_current/android_common/javac/classes/android/app/ADWApiManager.class
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

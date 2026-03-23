@@ -1,0 +1,1126 @@
+commit 876acfa163b4942c6f8b9c75ccd54ab693402c32
+Author: teamViewerServer <teamViewer@xxx.com>
+Date:   Thu Apr 28 17:33:55 2022 +0800
+
+    7.1_添加爱迪威标准接口封装_frameworks
+
+diff --git a/Android.mk b/Android.mk
+index ad4ad99..d60364f 100755
+--- a/Android.mk
++++ b/Android.mk
+@@ -79,6 +79,8 @@ LOCAL_SRC_FILES += \
+ 	core/java/android/app/IInstrumentationWatcher.aidl \
+ 	core/java/android/app/INotificationManager.aidl \
+ 	core/java/android/app/IProcessObserver.aidl \
++	core/java/android/app/IADWApiManager.aidl \
++	core/java/android/app/ADWApiManager.java \
+ 	core/java/android/app/ISearchManager.aidl \
+ 	core/java/android/app/ISearchManagerCallback.aidl \
+ 	core/java/android/app/IServiceConnection.aidl \
+diff --git a/api/current.txt b/api/current.txt
+index 890599a..c66cf54 100644
+--- a/api/current.txt
++++ b/api/current.txt
+@@ -3305,6 +3305,36 @@ package android.annotation {
+ 
+ package android.app {
+ 
++  public class ADWApiManager {
++    ctor public ADWApiManager(android.content.Context);
++    method public void AudioOpenOrClose(boolean, int);
++    method public java.lang.String GetDeviceDns();
++    method public java.lang.String GetDeviceIpAddr();
++    method public java.lang.String GetDeviceNetGate();
++    method public java.lang.String GetDeviceRamSize();
++    method public java.lang.String GetDeviceRomSize();
++    method public int GetGpioInputLevel(java.lang.String);
++    method public void InstallSlientApp(java.lang.String);
++    method public void OpenOrCloseLCD(boolean);
++    method public void OpenOrCloseNav(boolean);
++    method public void Reboot();
++    method public void ScreenShot();
++    method public void SetDefaultInputMethod(android.os.IBinder, java.lang.String);
++    method public void SetDeviceBrightness(int);
++    method public void SetDeviceDate(int, int, int);
++    method public void SetDeviceEthernetMode(boolean, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String);
++    method public void SetDeviceOritation(int);
++    method public void SetDeviceSleepTimeOut(int);
++    method public void SetDeviceTime(int, int, int);
++    method public void SetDeviceTimeZone(java.lang.String);
++    method public void SetGpioOutLevel(java.lang.String, int);
++    method public void SetHideKeyboard(android.os.IBinder, boolean);
++    method public void SetMusicVolume(int);
++    method public void SetPowerOffOnTime(java.lang.String, java.lang.String, boolean);
++    method public void ShutDown();
++    method public void SleepOrWakeup(boolean);
++  }
++
+   public abstract class ActionBar {
+     ctor public ActionBar();
+     method public abstract void addOnMenuVisibilityListener(android.app.ActionBar.OnMenuVisibilityListener);
+@@ -8166,6 +8196,7 @@ package android.content {
+     field public static final java.lang.String ACCESSIBILITY_SERVICE = "accessibility";
+     field public static final java.lang.String ACCOUNT_SERVICE = "account";
+     field public static final java.lang.String ACTIVITY_SERVICE = "activity";
++    field public static final java.lang.String ADW_SERVICE = "adw_service";
+     field public static final java.lang.String ALARM_SERVICE = "alarm";
+     field public static final java.lang.String APPWIDGET_SERVICE = "appwidget";
+     field public static final java.lang.String APP_OPS_SERVICE = "appops";
+diff --git a/api/system-current.txt b/api/system-current.txt
+index 46f8320..3d5455b 100644
+--- a/api/system-current.txt
++++ b/api/system-current.txt
+@@ -3430,6 +3430,36 @@ package android.annotation {
+ 
+ package android.app {
+ 
++  public class ADWApiManager {
++    ctor public ADWApiManager(android.content.Context);
++    method public void AudioOpenOrClose(boolean, int);
++    method public java.lang.String GetDeviceDns();
++    method public java.lang.String GetDeviceIpAddr();
++    method public java.lang.String GetDeviceNetGate();
++    method public java.lang.String GetDeviceRamSize();
++    method public java.lang.String GetDeviceRomSize();
++    method public int GetGpioInputLevel(java.lang.String);
++    method public void InstallSlientApp(java.lang.String);
++    method public void OpenOrCloseLCD(boolean);
++    method public void OpenOrCloseNav(boolean);
++    method public void Reboot();
++    method public void ScreenShot();
++    method public void SetDefaultInputMethod(android.os.IBinder, java.lang.String);
++    method public void SetDeviceBrightness(int);
++    method public void SetDeviceDate(int, int, int);
++    method public void SetDeviceEthernetMode(boolean, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String);
++    method public void SetDeviceOritation(int);
++    method public void SetDeviceSleepTimeOut(int);
++    method public void SetDeviceTime(int, int, int);
++    method public void SetDeviceTimeZone(java.lang.String);
++    method public void SetGpioOutLevel(java.lang.String, int);
++    method public void SetHideKeyboard(android.os.IBinder, boolean);
++    method public void SetMusicVolume(int);
++    method public void SetPowerOffOnTime(java.lang.String, java.lang.String, boolean);
++    method public void ShutDown();
++    method public void SleepOrWakeup(boolean);
++  }
++
+   public abstract class ActionBar {
+     ctor public ActionBar();
+     method public abstract void addOnMenuVisibilityListener(android.app.ActionBar.OnMenuVisibilityListener);
+@@ -8494,6 +8524,7 @@ package android.content {
+     field public static final java.lang.String ACCESSIBILITY_SERVICE = "accessibility";
+     field public static final java.lang.String ACCOUNT_SERVICE = "account";
+     field public static final java.lang.String ACTIVITY_SERVICE = "activity";
++    field public static final java.lang.String ADW_SERVICE = "adw_service";
+     field public static final java.lang.String ALARM_SERVICE = "alarm";
+     field public static final java.lang.String APPWIDGET_SERVICE = "appwidget";
+     field public static final java.lang.String APP_OPS_SERVICE = "appops";
+diff --git a/api/test-current.txt b/api/test-current.txt
+index 14682e9..9158247 100644
+--- a/api/test-current.txt
++++ b/api/test-current.txt
+@@ -3307,6 +3307,36 @@ package android.annotation {
+ 
+ package android.app {
+ 
++  public class ADWApiManager {
++    ctor public ADWApiManager(android.content.Context);
++    method public void AudioOpenOrClose(boolean, int);
++    method public java.lang.String GetDeviceDns();
++    method public java.lang.String GetDeviceIpAddr();
++    method public java.lang.String GetDeviceNetGate();
++    method public java.lang.String GetDeviceRamSize();
++    method public java.lang.String GetDeviceRomSize();
++    method public int GetGpioInputLevel(java.lang.String);
++    method public void InstallSlientApp(java.lang.String);
++    method public void OpenOrCloseLCD(boolean);
++    method public void OpenOrCloseNav(boolean);
++    method public void Reboot();
++    method public void ScreenShot();
++    method public void SetDefaultInputMethod(android.os.IBinder, java.lang.String);
++    method public void SetDeviceBrightness(int);
++    method public void SetDeviceDate(int, int, int);
++    method public void SetDeviceEthernetMode(boolean, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String);
++    method public void SetDeviceOritation(int);
++    method public void SetDeviceSleepTimeOut(int);
++    method public void SetDeviceTime(int, int, int);
++    method public void SetDeviceTimeZone(java.lang.String);
++    method public void SetGpioOutLevel(java.lang.String, int);
++    method public void SetHideKeyboard(android.os.IBinder, boolean);
++    method public void SetMusicVolume(int);
++    method public void SetPowerOffOnTime(java.lang.String, java.lang.String, boolean);
++    method public void ShutDown();
++    method public void SleepOrWakeup(boolean);
++  }
++
+   public abstract class ActionBar {
+     ctor public ActionBar();
+     method public abstract void addOnMenuVisibilityListener(android.app.ActionBar.OnMenuVisibilityListener);
+@@ -8177,6 +8207,7 @@ package android.content {
+     field public static final java.lang.String ACCESSIBILITY_SERVICE = "accessibility";
+     field public static final java.lang.String ACCOUNT_SERVICE = "account";
+     field public static final java.lang.String ACTIVITY_SERVICE = "activity";
++    field public static final java.lang.String ADW_SERVICE = "adw_service";
+     field public static final java.lang.String ALARM_SERVICE = "alarm";
+     field public static final java.lang.String APPWIDGET_SERVICE = "appwidget";
+     field public static final java.lang.String APP_OPS_SERVICE = "appops";
+diff --git a/core/java/android/app/ADWApiManager.java b/core/java/android/app/ADWApiManager.java
+new file mode 100644
+index 0000000..56b854c
+--- /dev/null
++++ b/core/java/android/app/ADWApiManager.java
+@@ -0,0 +1,268 @@
++package android.app;
++
++import android.content.Context;
++import android.os.IBinder;
++import android.os.RemoteException;
++import android.os.ServiceManager;
++import android.util.Log;
++
++public class ADWApiManager {
++	private static final String TAG = "ADWApiManager";
++	private final Context mContext;
++	private  IADWApiManager sService;
++
++	public ADWApiManager(Context context) {
++		mContext = context;
++		sService = IADWApiManager.Stub.asInterface(ServiceManager.getService("adw_service"));
++	}
++
++	private IADWApiManager getService() {
++		if (sService != null) {
++			return sService;
++		}
++		IBinder b = ServiceManager.getService("adw_service");
++		sService = IADWApiManager.Stub.asInterface(b);
++		return sService;
++	}
++
++	public void OpenOrCloseLCD(boolean enable) {
++		IADWApiManager service = getService();
++		try {
++			service.OpenOrCloseLCD(enable);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in OpenOrCloseLCD", e);
++		}
++	}
++
++	public void SleepOrWakeup(boolean enable) {
++		IADWApiManager service = getService();
++		try {
++			service.SleepOrWakeup(enable);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in SleepOrWakeup", e);
++		}
++	}
++
++	public void AudioOpenOrClose(boolean enable, int value) {
++		IADWApiManager service = getService();
++		try {
++			service.AudioOpenOrClose(enable, value);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in AudioOpenOrClose", e);
++		}
++	}
++
++	public void ShutDown() {
++		IADWApiManager service = getService();
++		try {
++			service.ShutDown();
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in ShutDown", e);
++		}
++	}
++
++	public void Reboot() {
++		IADWApiManager service = getService();
++		try {
++			service.Reboot();
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in Reboot", e);
++		}
++	}
++
++	public void SetPowerOffOnTime(String offTime, String OnTime, boolean enable) {
++		IADWApiManager service = getService();
++		try {
++			service.SetPowerOffOnTime(offTime, OnTime, enable);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in SetPowerOffOnTime", e);
++		}
++	}
++
++	public void SetDefaultInputMethod(IBinder token, String id) {
++		IADWApiManager service = getService();
++		try {
++			service.SetDefaultInputMethod(token, id);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in SetDefaultInputMethod", e);
++		}
++	}
++
++	public String GetDeviceIpAddr() {
++		IADWApiManager service = getService();
++		try {
++			return service.GetDeviceIpAddr();
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in GetDeviceIpAddr", e);
++		}
++		return "";
++	}
++
++	public String GetDeviceNetGate() {
++		IADWApiManager service = getService();
++		try {
++			return service.GetDeviceNetGate();
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in GetDeviceNetGate", e);
++		}
++		return "";
++	}
++
++	public String GetDeviceDns() {
++		IADWApiManager service = getService();
++		try {
++			return service.GetDeviceDns();
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in GetDeviceDns", e);
++		}
++		return "";
++	}
++
++	public void SetDeviceEthernetMode(boolean isStatic, String ip, String netMask, String dns, String netGate, String dns2) {
++		IADWApiManager service = getService();
++		try {
++			service.SetDeviceEthernetMode(isStatic, ip, netMask, dns, netGate, dns2);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in SetDeviceEthernetMode", e);
++		}
++	}
++
++	public void OpenOrCloseNav(boolean enable) {
++		IADWApiManager service = getService();
++		try {
++			service.OpenOrCloseNav(enable);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in SetDeviceNetGate", e);
++		}
++	}
++
++	public void SetDeviceTime(int hour, int min, int sec) {
++		IADWApiManager service = getService();
++		try {
++			service.SetDeviceTime(hour, min, sec);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in SetDeviceTime", e);
++		}
++	}
++
++	public void SetDeviceDate(int year, int mon, int day) {
++		IADWApiManager service = getService();
++		try {
++			service.SetDeviceDate(year, mon, day);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in SetDeviceDate", e);
++		}
++	}
++
++	public void SetDeviceTimeZone(String timeZone) {
++		IADWApiManager service = getService();
++		try {
++			service.SetDeviceTimeZone(timeZone);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in SetDeviceTimeZone", e);
++		}
++	}
++
++	public void SetDeviceBrightness(int lux) {
++		IADWApiManager service = getService();
++		try {
++			service.SetDeviceBrightness(lux);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in SetDeviceBrightness", e);
++		}
++	}
++
++	public void SetDeviceSleepTimeOut(int time) {
++		IADWApiManager service = getService();
++		try {
++			service.SetDeviceSleepTimeOut(time);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in SetDeviceBrightness", e);
++		}
++	}
++
++	public void SetDeviceOritation(int oritation) {
++		IADWApiManager service = getService();
++		try {
++			service.SetDeviceOritation(oritation);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in SetDeviceOritation", e);
++		}
++	}
++
++	public String GetDeviceRomSize() {
++		IADWApiManager service = getService();
++		try {
++			return service.GetDeviceRomSize();
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in GetDeviceRomSize", e);
++		}
++		return "0G";
++	}
++
++	public String GetDeviceRamSize() {
++		IADWApiManager service = getService();
++		try {
++			return service.GetDeviceRamSize();
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in GetDeviceRomSize", e);
++		}
++		return "0G";
++	}
++
++	public void SetHideKeyboard(IBinder token, boolean isShow) {
++		IADWApiManager service = getService();
++		try {
++			service.SetHideKeyboard(token, isShow);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in SetHideKeyboard", e);
++		}
++	}
++
++	public void SetGpioOutLevel(String gpio, int level) {
++		IADWApiManager service = getService();
++		try {
++			service.SetGpioOutLevel(gpio, level);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in SetGpioOutLevel", e);
++		}
++	}
++
++	public int GetGpioInputLevel(String gpio) {
++		IADWApiManager service = getService();
++		try {
++			return service.GetGpioInputLevel(gpio);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in GetGpioInputLevel", e);
++		}
++		return -1;
++	}
++
++	public void SetMusicVolume(int volume) {
++		IADWApiManager service = getService();
++		try {
++			service.SetMusicVolume(volume);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in SetMusicVolume", e);
++		}
++	}
++
++	public void ScreenShot() {
++		IADWApiManager service = getService();
++		try {
++			service.ScreenShot();
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in ScreenShot", e);
++		}
++	}
++
++	public void InstallSlientApp(String path) {
++		Log.d("ADWApiManager", "InstallSlientApp " + path);
++		IADWApiManager service = getService();
++		try {
++			service.InstallSlientApp(path);
++		} catch (RemoteException e) {
++			Log.e("ADWApiManager", "Dead object in InstallSlientApp", e);
++		}
++	}
++}
+\ No newline at end of file
+diff --git a/core/java/android/app/IADWApiManager.aidl b/core/java/android/app/IADWApiManager.aidl
+new file mode 100644
+index 0000000..5d2323f
+--- /dev/null
++++ b/core/java/android/app/IADWApiManager.aidl
+@@ -0,0 +1,49 @@
++/**
++ * Copyright (c) 2007, The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package android.app;
++
++/** @hide */
++interface IADWApiManager {
++   void SleepOrWakeup(boolean enable);
++   void OpenOrCloseLCD(boolean enable);
++   void AudioOpenOrClose(boolean enable, int value);
++   void ShutDown();
++   void Reboot();
++   void SetPowerOffOnTime(String offTime, String OnTime, boolean enable);
++   void SetDefaultInputMethod(IBinder token, String id);
++   String GetDeviceIpAddr();
++   String GetDeviceNetGate();
++   String GetDeviceDns();
++   void SetDeviceEthernetMode(boolean isStatic, String ip, String netMask, String dns, String netGate, String dns2);
++   void OpenOrCloseNav(boolean enable);
++   void SetDeviceTime(int hour, int min, int sec);
++   void SetDeviceDate(int year, int mon, int day);
++   void SetDeviceTimeZone(String timeZone);
++   void SetDeviceBrightness(int lux);
++   void SetDeviceSleepTimeOut(int time);
++   void SetDeviceOritation(int oritation);
++   String GetDeviceRomSize();
++   String GetDeviceRamSize();
++   void SetHideKeyboard(IBinder token, boolean isShow);
++   void SetGpioOutLevel(String gpio, int level);
++   int GetGpioInputLevel(String gpio);
++   void SetMusicVolume(int volume);
++   void ScreenShot();
++   void InstallSlientApp(String path);
++   
++   
++}
+diff --git a/core/java/android/content/Context.java b/core/java/android/content/Context.java
+index dde2833..31f3eb2 100644
+--- a/core/java/android/content/Context.java
++++ b/core/java/android/content/Context.java
+@@ -2653,6 +2653,8 @@ public abstract class Context {
+             LOCATION_SERVICE,
+             //@hide: COUNTRY_DETECTOR,
+             SEARCH_SERVICE,
++			//add by hulk  SystemAPI
++			ADW_SERVICE,
+             SENSOR_SERVICE,
+             STORAGE_SERVICE,
+             WALLPAPER_SERVICE,
+@@ -3029,6 +3031,15 @@ public abstract class Context {
+      * @see android.app.SearchManager
+      */
+     public static final String SEARCH_SERVICE = "search";
++       
++    /**
++     * 
++     * 
++     * add by hulk  SystemAPI
++     * 
++     * 
++     */
++    public static final String ADW_SERVICE = "adw_service";
+ 
+     /**
+      * Use with {@link #getSystemService} to retrieve a {@link
+diff --git a/core/res/AndroidManifest.xml b/core/res/AndroidManifest.xml
+index a1003b3..e80629b 100644
+--- a/core/res/AndroidManifest.xml
++++ b/core/res/AndroidManifest.xml
+@@ -25,6 +25,26 @@
+     <!-- Special broadcasts that only the system can send -->
+     <!-- ================================================ -->
+     <eat-comment />
++    <protected-broadcast android:name="android.intent.action.sleep" />
++    <protected-broadcast android:name="android.intent.action.wakeup" />
++    <protected-broadcast android:name="android.intent.action.shutdown" />
++    <protected-broadcast android:name="android.intent.action.reboot" />
++    <protected-broadcast android:name="android.intent.action.soundswitch" />
++    <protected-broadcast android:name="android.intent.action.backlight" />
++    <protected-broadcast android:name="android.intent.action.setDhcp" />
++    <protected-broadcast android:name="android.intent.action.setStatic" />
++    <protected-broadcast android:name="android.intent.action.setdate" />
++    <protected-broadcast android:name="android.intent.action.settime" />
++    <protected-broadcast android:name="android.intent.action.settimezone" />
++    <protected-broadcast android:name="android.intent.action.setbrightness" />
++    <protected-broadcast android:name="android.intent.action.settimeout" />
++    <protected-broadcast android:name="android.intent.action.setoritation" />
++    <protected-broadcast android:name="android.intent.action.hidekeyboard" />
++    <protected-broadcast android:name="android.intent.action.setvolume" />
++    <protected-broadcast android:name="android.intent.action.setgpiolevel" />
++	<protected-broadcast android:name="android.intent.action.installapk" />
++	<!-- 添加下边权限的话。定时开关机会报错,暂时屏蔽-->
++    <!--<protected-broadcast android:name="android.56iq.intent.action.setpoweronoff" /> -->
+ 
+     <protected-broadcast android:name="android.intent.action.SCREEN_OFF" />
+     <protected-broadcast android:name="android.intent.action.SCREEN_ON" />
+diff --git a/services/core/java/com/android/server/ADWApiManagerService.java b/services/core/java/com/android/server/ADWApiManagerService.java
+new file mode 100644
+index 0000000..1fd15f0
+--- /dev/null
++++ b/services/core/java/com/android/server/ADWApiManagerService.java
+@@ -0,0 +1,532 @@
++/*
++ * Copyright (C) 2012 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.server;
++
++import android.content.Context;
++import android.app.IADWApiManager;
++import android.util.Log;
++import android.os.Handler;
++import com.android.internal.os.BackgroundThread;
++import android.os.PowerManager;
++import android.content.Context;
++import android.os.SystemClock;
++import android.media.AudioManager;
++import android.content.Intent;
++import android.os.IBinder;
++import android.net.IpConfiguration;
++import android.net.IpConfiguration.IpAssignment;
++import android.net.IpConfiguration.ProxySettings;
++import android.net.StaticIpConfiguration;
++import android.net.EthernetManager;
++import android.net.LinkAddress;
++import android.os.SystemProperties;
++import java.net.InetAddress;
++import java.util.ArrayList;
++import android.os.StatFs;
++import java.io.File;
++import java.io.FileReader;
++import java.io.BufferedReader;
++import android.os.Environment;
++import java.io.BufferedWriter;
++import java.io.IOException;
++import android.net.Uri;
++
++class ADWApiManagerService extends IADWApiManager.Stub {
++	private static final String TAG = "ADWApiManagerService";
++	private static final boolean DBG = true;
++	private final Context mContext;
++	final Handler mHandler;
++	IpAssignment mode;
++	StaticIpConfiguration staticIpConfiguration;
++	EthernetManager mEthManager;
++	String mEthIpAddress,mEthGateway,mEthdns,mEthdns1,mEthdns2,external_memory;
++	int external_sd;
++
++	public static class Lifecycle extends SystemService {
++		private ADWApiManagerService mService;
++
++		public Lifecycle(Context context) {
++			super(context);
++		}
++
++		@Override
++		public void onStart() {
++			mService = new ADWApiManagerService(getContext());
++			publishBinderService(Context.ADW_SERVICE, mService);
++		}
++	}
++
++
++	public ADWApiManagerService(Context context) {
++		mContext = context;
++		mHandler = BackgroundThread.getHandler();
++		mEthManager = (EthernetManager) mContext.getSystemService(Context.ETHERNET_SERVICE);
++	}
++	/*
++	 *	休眠唤醒
++	 */
++	@Override
++	public void SleepOrWakeup(boolean enable) {
++		if(enable) {
++			Log.d("hulk","----------enable is true to sleep !!!");
++			Intent intent_sleep = new Intent();
++			intent_sleep.setAction("android.intent.action.sleep");
++			intent_sleep.addFlags(0x01000000);
++			mContext.sendBroadcast(intent_sleep);
++		} else {
++			Log.d("hulk","----------enable is false to wakeup !!!");
++			Intent intent_wakeup = new Intent();
++			intent_wakeup.setAction("android.intent.action.wakeup");
++			intent_wakeup.addFlags(0x01000000);
++			mContext.sendBroadcast(intent_wakeup);
++		}
++	}
++
++	/*
++	 *	开关背光
++	 */
++	@Override
++	public void OpenOrCloseLCD(boolean enable) {
++		if(enable) {
++			Log.d("hulk","----------enable is true to open lcd !!!");
++			Intent intent_backlight_open = new Intent();
++			intent_backlight_open.setAction("android.intent.action.backlight");
++			intent_backlight_open.putExtra("backlight", true);
++			intent_backlight_open.addFlags(0x01000000);
++			mContext.sendBroadcast(intent_backlight_open);
++		} else {
++			Log.d("hulk","----------enable is false to close lcd !!!");
++			Intent intent_backlight_close = new Intent();
++			intent_backlight_close.setAction("android.intent.action.backlight");
++			intent_backlight_close.putExtra("backlight", false);
++			intent_backlight_close.addFlags(0x01000000);
++			mContext.sendBroadcast(intent_backlight_close);
++		}
++	}
++	/*
++	 *	开关声音
++	 */
++	@Override
++	public void AudioOpenOrClose(boolean enable, int value) {
++		if(enable) {
++			Log.d("hulk","----------enable is true to close system audio !!!");
++			Intent intent_sound_close = new Intent();
++			intent_sound_close.setAction("android.intent.action.soundswitch");
++			intent_sound_close.putExtra("switch", true);
++			intent_sound_close.addFlags(0x01000000);
++			mContext.sendBroadcast(intent_sound_close);
++		} else {
++			Log.d("hulk","----------enable is false to open system audio !!!");
++			Intent intent_sound_open = new Intent();
++			intent_sound_open.setAction("android.intent.action.soundswitch");
++			intent_sound_open.putExtra("switch", false);
++			intent_sound_open.addFlags(0x01000000);
++			mContext.sendBroadcast(intent_sound_open);
++		}
++	}
++	/*
++	 *	定时开关机
++	 */
++	@Override
++	public void SetPowerOffOnTime(String offTime, String OnTime, boolean enable) {
++		String str_offtime[] = offTime.split("-");
++		int ary_offtime[] = new int[str_offtime.length-1];
++		for(int i=0; i<str_offtime.length-1; i++) {
++			ary_offtime[i]=Integer.parseInt(str_offtime[i]);
++		}
++		Log.d("hulk","------------ary_offtime.length = "+ary_offtime.length);
++		Log.d("hulk","-ary_offtime[0]="+ary_offtime[0]+"-ary_offtime[1]="+ary_offtime[1]+"-ary_offtime[2]="+ary_offtime[2]+"-ary_offtime[3]="+ary_offtime[3]+"-ary_offtime[4]="+ary_offtime[4]);
++		String str_ontime[] = OnTime.split("-");
++		int ary_ontime[] = new int[str_ontime.length-1];
++		for(int i=0; i<str_ontime.length-1; i++) {
++			ary_ontime[i]=Integer.parseInt(str_ontime[i]);
++		}
++		Log.d("hulk","------------ary_ontime.length = "+ary_ontime.length);
++		Log.d("hulk","-ary_ontime[0]="+ary_ontime[0]+"-ary_ontime[1]="+ary_ontime[1]+"-ary_ontime[2]="+ary_ontime[2]+"-ary_ontime[3]="+ary_ontime[3]+"-ary_ontime[4]="+ary_ontime[4]);
++		if(enable) {
++			Intent intent_openoff = new Intent();
++			intent_openoff.setAction("android.56iq.intent.action.setpoweronoff");
++			intent_openoff.putExtra("timeoff", ary_offtime);
++			intent_openoff.putExtra("timeon", ary_ontime);
++			intent_openoff.putExtra("enable", true);
++			intent_openoff.addFlags(0x01000000);
++			mContext.sendBroadcast(intent_openoff);
++		} else {
++			Intent intent_openoff_off = new Intent();
++			intent_openoff_off.setAction("android.56iq.intent.action.setpoweronoff");
++			intent_openoff_off.putExtra("timeoff", ary_offtime);
++			intent_openoff_off.putExtra("timeon", ary_ontime);
++			intent_openoff_off.putExtra("enable", false);
++			intent_openoff_off.addFlags(0x01000000);
++			mContext.sendBroadcast(intent_openoff_off);
++		}
++	}
++	/*
++	 *	关机
++	 */
++	@Override
++	public void ShutDown() {
++		Log.d("hulk","----------ShutDown !!!");
++		Intent intent_shutdown = new Intent();
++		intent_shutdown.setAction("android.intent.action.shutdown");
++		intent_shutdown.addFlags(0x01000000);
++		mContext.sendBroadcast(intent_shutdown);
++	}
++	/*
++	 *	重启
++	 */
++	@Override
++	public void Reboot() {
++		Log.d("hulk","----------Reboot !!!");
++		Intent intent_reboot = new Intent();
++		intent_reboot.setAction("android.intent.action.reboot");
++		intent_reboot.addFlags(0x01000000);
++		mContext.sendBroadcast(intent_reboot);
++	}
++	/*
++	 *	设置以太网模式
++	 */
++	@Override
++	public void SetDeviceEthernetMode(boolean isStatic, String ip, String netMask, String dns, String netGate, String dns2) {
++		Log.d("hulk","----------SetDeviceEthernetMode !!!");
++		if(isStatic) {
++			Intent intent_static = new Intent();
++			intent_static.setAction("android.intent.action.setStatic");
++			intent_static.putExtra("ipAddr", ip);
++			intent_static.putExtra("gateway", netGate);
++			intent_static.putExtra("netMask", netMask);
++			intent_static.putExtra("dns1", dns);
++			intent_static.putExtra("dns2", dns2);
++			intent_static.addFlags(0x01000000);
++			mContext.sendBroadcast(intent_static);
++		} else {
++			Intent intent_dhcp = new Intent();
++			intent_dhcp.setAction("android.intent.action.setDhcp");
++			intent_dhcp.addFlags(0x01000000);
++			mContext.sendBroadcast(intent_dhcp);
++		}
++	}
++	/*
++	 *	获取机器当前的IP地址
++	 */
++	@Override
++	public String GetDeviceIpAddr() {
++		Log.d("hulk","----------GetDeviceIpAddr !!!");
++		mode =mEthManager.getConfiguration().getIpAssignment();
++		staticIpConfiguration=mEthManager.getConfiguration().getStaticIpConfiguration();
++		if(mode== IpAssignment.DHCP) {
++			mEthIpAddress = mEthManager.getIpAddress();
++		} else if(mode== IpAssignment.STATIC) {
++			LinkAddress ipAddress = staticIpConfiguration.ipAddress;
++			mEthIpAddress = ipAddress.getAddress().getHostAddress();
++		}
++		return mEthIpAddress;
++	}
++	/*
++	 *	获取机器当前的网关
++	 */
++	@Override
++	public String GetDeviceNetGate() {
++		Log.d("hulk","----------GetDeviceNetGate !!!");
++		mode =mEthManager.getConfiguration().getIpAssignment();
++		staticIpConfiguration=mEthManager.getConfiguration().getStaticIpConfiguration();
++		if(mode== IpAssignment.DHCP) {
++			mEthGateway = mEthManager.getGateway();
++		} else if(mode== IpAssignment.STATIC) {
++			InetAddress gateway = staticIpConfiguration.gateway;
++			mEthGateway = gateway.getHostAddress();
++		}
++		return mEthGateway;
++	}
++	/*
++	 *	获取机器当前的DNS
++	 */
++	@Override
++	public String GetDeviceDns() {
++		Log.d("hulk","----------GetDeviceDns !!!");
++		mode =mEthManager.getConfiguration().getIpAssignment();
++		staticIpConfiguration=mEthManager.getConfiguration().getStaticIpConfiguration();
++		if(mode== IpAssignment.DHCP) {
++			mEthdns = mEthManager.getDns();
++		} else if(mode== IpAssignment.STATIC) {
++			ArrayList<InetAddress> dnsServers = staticIpConfiguration.dnsServers;
++			mEthdns1 = dnsServers.get(0).getHostAddress();
++			mEthdns2 = dnsServers.get(1).getHostAddress();
++			mEthdns = mEthdns1 + "," + mEthdns2;
++		}
++		return mEthdns;
++	}
++	/*
++	 *	打开关闭系统状态栏
++	 */
++	@Override
++	public void OpenOrCloseNav(boolean enable) {
++		Log.d("hulk","----------OpenOrCloseNav !!!");
++		if(enable) {
++			Intent intent_show_bar = new Intent();
++			intent_show_bar.setAction("com.outform.unhidebar");
++			intent_show_bar.addFlags(0x01000000);
++			mContext.sendBroadcast(intent_show_bar);
++		} else {
++			Intent intent_hide_bar = new Intent();
++			intent_hide_bar.setAction("com.outform.hidebar");
++			intent_hide_bar.addFlags(0x01000000);
++			mContext.sendBroadcast(intent_hide_bar);
++		}
++	}
++	/*
++	 *	设置系统时间
++	 */
++	@Override
++	public void SetDeviceTime(int hour, int min, int sec) {
++		Log.d("hulk","----------SetDeviceTime !!!");
++		Intent intent_settime = new Intent();
++		intent_settime.setAction("android.intent.action.settime");
++		intent_settime.putExtra("hour", hour);
++		intent_settime.putExtra("min", min);
++		intent_settime.putExtra("sec", sec);
++		intent_settime.addFlags(0x01000000);
++		mContext.sendBroadcast(intent_settime);
++	}
++	/*
++	 *	设置系统日期
++	 */
++	@Override
++	public void SetDeviceDate(int year, int mon, int day) {
++		Log.d("hulk","----------SetDeviceDate !!!");
++		Intent intent_setdate = new Intent();
++		intent_setdate.setAction("android.intent.action.setdate");
++		intent_setdate.putExtra("year", year);
++		intent_setdate.putExtra("mon", mon);
++		intent_setdate.putExtra("day", day);
++		intent_setdate.addFlags(0x01000000);
++		mContext.sendBroadcast(intent_setdate);
++	}
++	/*
++	 *	设置时区
++	 */
++	@Override
++	public void SetDeviceTimeZone(String timeZone) {
++		Log.d("hulk","----------SetDeviceTimeZone !!!");
++		Intent intent_timezone = new Intent();
++		intent_timezone.setAction("android.intent.action.settimezone");
++		intent_timezone.putExtra("timezone", timeZone);
++		intent_timezone.addFlags(0x01000000);
++		mContext.sendBroadcast(intent_timezone);
++	}
++	/*
++	 *	设置亮度
++	 */
++	@Override
++	public void SetDeviceBrightness(int lux) {
++		Log.d("hulk","----------SetDeviceBrightness !!!");
++		Intent intent_brightness = new Intent();
++		intent_brightness.setAction("android.intent.action.setbrightness");
++		intent_brightness.putExtra("brightness", lux);
++		intent_brightness.addFlags(0x01000000);
++		mContext.sendBroadcast(intent_brightness);
++	}
++	/*
++	 *	设置休眠时间
++	 */
++	@Override
++	public void SetDeviceSleepTimeOut(int time) {
++		Log.d("hulk","----------SetDeviceSleepTimeOut !!!");
++		Intent intent_timeout = new Intent();
++		intent_timeout.setAction("android.intent.action.settimeout");
++		intent_timeout.putExtra("timeout", time);
++		intent_timeout.addFlags(0x01000000);
++		mContext.sendBroadcast(intent_timeout);
++	}
++	/*
++	 *	设置旋转角度
++	 */
++	@Override
++	public void SetDeviceOritation(int oritation) {
++		Log.d("hulk","----------SetDeviceOritation !!!");
++		Intent intent_ration = new Intent();
++		intent_ration.setAction("android.intent.action.setoritation");
++		intent_ration.putExtra("oritation", oritation);
++		intent_ration.addFlags(0x01000000);
++		mContext.sendBroadcast(intent_ration);
++	}
++	/*
++	 *	获取系统内存大小
++	 */
++	@Override
++	public String GetDeviceRomSize() {
++		Log.d("hulk","----------GetDeviceRomSize !!!");
++		String romsize = getTotalRam(mContext);
++		Log.d("hulk","----------romsize="+romsize);
++		return romsize;
++	}
++	public static String getTotalRam(Context context) { //GB
++		String path = "/proc/meminfo";
++		String firstLine = null;
++		int totalRam = 0 ;
++		try {
++			FileReader fileReader = new FileReader(path);
++			BufferedReader br = new BufferedReader(fileReader,8192);
++			firstLine = br.readLine().split("\\s+")[1];
++			br.close();
++		} catch (Exception e) {
++			e.printStackTrace();
++		}
++		if(firstLine != null) {
++			totalRam = (int)Math.ceil((new Float(Float.valueOf(firstLine) / (1024 * 1024)).doubleValue()));
++		}
++
++		return totalRam + "GB";//返回1GB/2GB/3GB/4GB
++	}
++	/*
++	 *	获取系统磁盘总大小
++	 */
++	@Override
++	public String GetDeviceRamSize() {
++		Log.d("hulk","----------GetDeviceRamSize !!!");
++		external_sd = (int)readSDCard();
++		Log.d("hulk","------------external_sd=="+external_sd);
++		if(external_sd < 8) {
++			external_memory = "8GB";
++		} else if (external_sd > 8 && external_sd < 16) {
++			external_memory = "16GB";
++		} else if (external_sd > 16 && external_sd < 32) {
++			external_memory = "32GB";
++		} else if (external_sd > 32 && external_sd < 64) {
++			external_memory = "64GB";
++		} else if (external_sd > 64 && external_sd < 128) {
++			external_memory = "128GB";
++		}
++		return external_memory;
++	}
++	public static long readSDCard() {
++		String state = Environment.getExternalStorageState();
++		File sdcardDir = Environment.getExternalStorageDirectory();
++		StatFs sf = new StatFs(sdcardDir.getPath());
++		long blockSize = sf.getBlockSize();
++		long blockCount = sf.getBlockCount();
++		long availCount = sf.getAvailableBlocks();
++		return blockSize * blockCount / 1024 /1024/1024;
++	}
++	/*
++	 *	隐藏系统软键盘
++	 */
++	@Override
++	public void SetHideKeyboard(IBinder token, boolean isShow) {
++		Log.d("hulk","----------SetHideKeyboard !!!");
++		/*Intent intent_hidekeyboard = new Intent();
++		intent_hidekeyboard.setAction("android.intent.action.hidekeyboard");
++		intent_hidekeyboard.putExtra("hidekeyboard", isShow);
++		intent_hidekeyboard.addFlags(0x01000000);
++		mContext.sendBroadcast(intent_hidekeyboard);*/
++	}
++	/*
++	 *	设置默认 输入法
++	 */
++	@Override
++	public void SetDefaultInputMethod(IBinder token, String id) {
++		Log.d("hulk","----------SetDefaultInputMethod !!!");
++	}
++	/*
++	 *	设置系统声音大小
++	 */
++	@Override
++	public void SetMusicVolume(int volume) {
++		Log.d("hulk","----------SetMusicVolume !!!");
++		Intent intent_volume = new Intent();
++		intent_volume.setAction("android.intent.action.setvolume");
++		intent_volume.putExtra("volume", volume);
++		intent_volume.addFlags(0x01000000);
++		mContext.sendBroadcast(intent_volume);
++
++	}
++	/*
++	 *	获取系统截屏
++	 */
++	@Override
++	public void ScreenShot() {
++		Log.d("hulk","----------ScreenShot !!!");
++		Intent intent_shot = new Intent();
++		intent_shot.setAction("android.intent.action.SCREENSHOT");
++		mContext.sendBroadcast(intent_shot);
++	}
++	/*
++	 *	静默安装
++	 */
++	@Override
++	public void InstallSlientApp(String path) {
++		Log.d("hulk","----------InstallSlientApp !!!");
++		/*File apkpath = new File(path);
++		Intent intent_apkinstall = new Intent(Intent.ACTION_VIEW);
++		intent_apkinstall.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
++		intent_apkinstall.setDataAndType(Uri.fromFile(apkpath),
++		                                 "application/vnd.android.package-archive");
++		mContext.startActivity(intent_apkinstall);*/
++		Intent intent_install = new Intent();
++		intent_install.setAction("android.intent.action.installapk");
++		intent_install.putExtra("apkpath", path);
++		intent_install.addFlags(0x01000000);
++		mContext.sendBroadcast(intent_install);
++	}
++	/*
++	 *	设置GPIO口状态
++	 */
++	@Override
++	public void SetGpioOutLevel(String gpio, int level) {
++		Log.d("hulk","----------SetGpioOutLevel !!!");
++		Intent intent_timeout = new Intent();
++		intent_timeout.setAction("android.intent.action.setgpiolevel");
++		intent_timeout.putExtra("gpiopath", gpio);
++		intent_timeout.putExtra("gpiolevel", level+"");
++		intent_timeout.addFlags(0x01000000);
++		mContext.sendBroadcast(intent_timeout);
++	}
++
++	/*
++	 *	获取GPIO口状态
++	 */
++	@Override
++	public int GetGpioInputLevel(String gpio) {
++		Log.d("hulk","----------GetGpioInputLevel !!!");
++		String gpiostatus = readFile(gpio);
++		Log.d("hulk","----------gpiostatus="+gpiostatus);
++		int gpiolevel = Integer.parseInt(gpiostatus);
++		Log.d("hulk","----------gpiolevel="+gpiolevel);
++		return gpiolevel;
++	}
++	public static String readFile(String gpiopath) {
++		String prop = "waiting";// 默认值
++		BufferedReader reader = null;
++		try {
++			reader = new BufferedReader(new FileReader(gpiopath));
++			prop = reader.readLine();
++		} catch (IOException e) {
++			e.printStackTrace();
++		}
++		finally {
++			if (reader != null) {
++				try {
++					reader.close();
++				} catch (IOException e) {
++					e.printStackTrace();
++				}
++			}
++		}
++		return prop;
++	}
++
++}
+diff --git a/services/java/com/android/server/SystemServer.java b/services/java/com/android/server/SystemServer.java
+index 393f062..40a6bd1 100644
+--- a/services/java/com/android/server/SystemServer.java
++++ b/services/java/com/android/server/SystemServer.java
+@@ -159,6 +159,8 @@ public final class SystemServer {
+             "com.android.server.MountService$Lifecycle";
+     private static final String SEARCH_MANAGER_SERVICE_CLASS =
+             "com.android.server.search.SearchManagerService$Lifecycle";
++	private static final String ADWAPI_MANAGER_SERVICE_CLASS =
++            "com.android.server.ADWApiManagerService$Lifecycle";
+     private static final String THERMAL_OBSERVER_CLASS =
+             "com.google.android.clockwork.ThermalObserver";
+     private static final String WEAR_BLUETOOTH_SERVICE_CLASS =
+@@ -972,7 +974,17 @@ public final class SystemServer {
+                 }
+                 Trace.traceEnd(Trace.TRACE_TAG_SYSTEM_SERVER);
+             }
+-
++			
++            if (!disableNonCoreServices && !disableSearchManager) {
++                traceBeginAndSlog("StartADWApiManagerService");
++                try {
++                    mSystemServiceManager.startService(ADWAPI_MANAGER_SERVICE_CLASS);
++                } catch (Throwable e) {
++                    reportWtf("starting ADWApiManager Service", e);
++                }
++                Trace.traceEnd(Trace.TRACE_TAG_SYSTEM_SERVER);
++            }
++			
+             mSystemServiceManager.startService(DropBoxManagerService.class);
+ 
+             if (!disableNonCoreServices && context.getResources().getBoolean(

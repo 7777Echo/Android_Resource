@@ -1,0 +1,90 @@
+diff --git a/system/sepolicy/prebuilts/api/34.0/private/system_app.te b/system/sepolicy/prebuilts/api/34.0/private/system_app.te
+index e2bec305e62..fd48da3730a 100644
+--- a/system/sepolicy/prebuilts/api/34.0/private/system_app.te
++++ b/system/sepolicy/prebuilts/api/34.0/private/system_app.te
+@@ -196,3 +196,6 @@ neverallow system_app shell_data_file:file { open read ioctl lock };
+ 
+ # system_app should be the only domain writing the adaptive haptics prop
+ neverallow { domain -init -system_app } adaptive_haptics_prop:property_service set;
++
++#modife Launcher by fangzheng 
++allow system_app system_data_root_file:dir create;
+diff --git a/system/sepolicy/prebuilts/api/34.0/private/vendor_init.te b/system/sepolicy/prebuilts/api/34.0/private/vendor_init.te
+index 1680f96f071..9e50b9005af 100644
+--- a/system/sepolicy/prebuilts/api/34.0/private/vendor_init.te
++++ b/system/sepolicy/prebuilts/api/34.0/private/vendor_init.te
+@@ -24,3 +24,6 @@ allow vendor_init {
+   -lowpan_device
+   -hw_random_device
+ }:chr_file setattr;
++
++#modife Launcher by fangzheng 
++allow vendor_init system_data_root_file:dir setattr;
+\ No newline at end of file
+diff --git a/system/sepolicy/prebuilts/api/34.0/public/system_app.te b/system/sepolicy/prebuilts/api/34.0/public/system_app.te
+index 023058ee0f0..d98d170690a 100644
+--- a/system/sepolicy/prebuilts/api/34.0/public/system_app.te
++++ b/system/sepolicy/prebuilts/api/34.0/public/system_app.te
+@@ -5,3 +5,6 @@
+ ###
+ 
+ type system_app, domain;
++
++#modife Launcher by fangzheng 
++allow system_app system_data_root_file:dir create;
+diff --git a/system/sepolicy/prebuilts/api/34.0/public/vendor_init.te b/system/sepolicy/prebuilts/api/34.0/public/vendor_init.te
+index 9dd9898ff6a..377cb6f01d1 100644
+--- a/system/sepolicy/prebuilts/api/34.0/public/vendor_init.te
++++ b/system/sepolicy/prebuilts/api/34.0/public/vendor_init.te
+@@ -316,3 +316,6 @@ neverallow vendor_init servicemanager:service_manager list;
+ 
+ # vendor_init should never be ptraced
+ neverallow * vendor_init:process ptrace;
++
++#modife Launcher by fangzheng 
++allow vendor_init system_data_root_file:dir setattr;
+diff --git a/system/sepolicy/private/system_app.te b/system/sepolicy/private/system_app.te
+index e438107bf65..61df6422d0e 100755
+--- a/system/sepolicy/private/system_app.te
++++ b/system/sepolicy/private/system_app.te
+@@ -212,3 +212,6 @@ allow system_app posild_socket:sock_file { write };
+ allow system_app xc-posild:unix_stream_socket { connectto };
+ 
+ #allow system_app ttyS_device:chr_file { read write open ioctl getattr };
++
++#modife Launcher by fangzheng 
++allow system_app system_data_root_file:dir create;
+diff --git a/system/sepolicy/private/vendor_init.te b/system/sepolicy/private/vendor_init.te
+index 72157ad7cec..a8817879f82 100644
+--- a/system/sepolicy/private/vendor_init.te
++++ b/system/sepolicy/private/vendor_init.te
+@@ -361,3 +361,6 @@ neverallow vendor_init servicemanager:service_manager list;
+ 
+ # vendor_init should never be ptraced
+ neverallow * vendor_init:process ptrace;
++
++#modife Launcher by fangzheng 
++allow vendor_init system_data_root_file:dir setattr;
+diff --git a/system/sepolicy/public/system_app.te b/system/sepolicy/public/system_app.te
+index 8e1d5dc14e5..95194e04170 100644
+--- a/system/sepolicy/public/system_app.te
++++ b/system/sepolicy/public/system_app.te
+@@ -9,3 +9,6 @@ type system_app, domain;
+ # system/sepolicy/public is for vendor-facing type and attribute definitions.
+ # DO NOT ADD allow, neverallow, or dontaudit statements here.
+ # Instead, add such policy rules to system/sepolicy/private/*.te.
++
++#modife Launcher by fangzheng 
++allow system_app system_data_root_file:dir create;
+diff --git a/system/sepolicy/public/vendor_init.te b/system/sepolicy/public/vendor_init.te
+index ef1386e1e47..3ae82ffd050 100644
+--- a/system/sepolicy/public/vendor_init.te
++++ b/system/sepolicy/public/vendor_init.te
+@@ -4,3 +4,6 @@ type vendor_init, domain, mlstrustedsubject;
+ # system/sepolicy/public is for vendor-facing type and attribute definitions.
+ # DO NOT ADD allow, neverallow, or dontaudit statements here.
+ # Instead, add such policy rules to system/sepolicy/private/*.te.
++
++#modife Launcher by fangzheng 
++allow vendor_init system_data_root_file:dir setattr;
+\ No newline at end of file

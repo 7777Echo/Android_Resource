@@ -1,0 +1,112 @@
+
+}else if (action.equals("android.intent.action.sunchip.power")){
++                               boolean open_power = intent.getBooleanExtra("open_power", true);
++                               Log.d("FangZheng","-----StatusBar-->open_light-->"+open_power);
++                               if(open_power){
++                                       WriteGpio("1");
++                               }else{
++                                       WriteGpio("0");
++                               }
++                       }
+
+
+
+public void WriteGpio(String commond){
++           try {
++               File writename = new File("sys/devices/virtual/adw/adwdev/adw_b");
++               BufferedWriter out = new BufferedWriter(new FileWriter(writename));
++               out.write(commond);
++               out.flush();
++               out.close();
++                       
++           } catch (Exception e) {
++               // TODO: handle exception
++               Log.d("SVVV","-----------------writegpio failed !");
++           }
++       }
+
+
+
+
+
+
+
+phonewindowManger.java
+
+private static final String UNHIDE_SYSTEMBAR= "com.outform.unhidebar";
+private static final String HIDE_SYSTEMBAR= "com.outform.hidebar";
+
+
+public void onSwipeFromBottom() {
++                                               Intent unhidebar = new Intent(UNHIDE_SYSTEMBAR);
++                                               context.sendBroadcast(unhidebar);
+                         if (mNavigationBar != null && mNavigationBarPosition == NAV_BAR_BOTTOM) {
+                             requestTransientBars(mNavigationBar);
+                         }
+
+
+
+else if(keyCode == KeyEvent.KEYCODE_F12){// added by wfh
++               /*
++                       if (down) {
++                              Log.d("SVVV","-------------statusbar_hidebar_is_down!!!");
++                              Intent hidebar = new Intent(HIDE_SYSTEMBAR);
++                                       mContext.sendBroadcast(hidebar);
++                                       return -1;
+                                 }
+
+
+
+
+
+
+statusbar.java
+
+ IntentFilter filter1 = new IntentFilter();
+		filter1.addAction(HIDE_OUTFORM_SYSTEMBAR_ACTION);
+		filter1.addAction(UNHIDE_OUTFORM_SYSTEMBAR_ACTION);
+		
+		
+		
+		
+	 private BroadcastReceiver mBroadcastReceiver1 = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            Log.e(TAG, "onReceive: " + intent);
+            String action = intent.getAction();
+	        boolean hideflag=Settings.System.getInt(context.getContentResolver(),
+                         Settings.System.SYSTEMBAR_SHOW, 0)==1;	
+            if (HIDE_OUTFORM_SYSTEMBAR_ACTION.equals(action)) {
+
+                    Settings.System.putInt(context.getContentResolver(),Settings.System.SYSTEMBAR_SHOW, 1);
+                    if(!hideflag) {
+                        mStatusBarWindow.setVisibility(View.GONE); 
+                        if(mNavigationBarView != null) mWindowManager.removeViewImmediate(mNavigationBarView);
+                    } 	
+                
+                
+            }else if (UNHIDE_OUTFORM_SYSTEMBAR_ACTION.equals(action)) {
+    				Settings.System.putInt(context.getContentResolver(),Settings.System.SYSTEMBAR_SHOW, 0);
+                    if(hideflag){
+                        mStatusBarWindow.setVisibility(View.VISIBLE);
+                        if(mNavigationBarView != null) createNavigationBar();
+                    }   
+			}else if (action.equals("android.intent.action.sunchip.power")){
+				boolean open_power = intent.getBooleanExtra("open_light", true);
+				Log.d("FangZheng","-----StatusBar-->open_light-->"+open_power);
+				if(open_power){
+					WriteGpio("1");
+				}else{
+					WriteGpio("0");
+				}
+			}
+			
+		
+        }
+    };
+	/* end by qhj */
+
+
+
+
+

@@ -1,0 +1,15 @@
+ diff --git a/services/core/java/com/android/server/wm/DisplayContent.java b/services/core/java/com/android/server/wm/DisplayContent.java
+ int mrotation= Settings.System.getInt(mWmService.mContext.getContentResolver(),Settings.System.HDMI_ORIENTATION, -1);
++               android.util.Log.d("xiaolai","mrotation = " + mrotation);
++               if (mrotation > -1) {
++                       if (mrotation == 0) {
++                               return 0;
++                       }else if (mrotation == 90) {
++                               return 90;
++                       }else if (mrotation == 180) {
++                               return 180;
++                       }else if (mrotation == 270) {
++                               return 270;
++                       }
++               }
++

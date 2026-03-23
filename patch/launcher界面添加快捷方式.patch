@@ -1,0 +1,39 @@
+diff --git a/res/xml/default_workspace_adw.xml b/res/xml/default_workspace_adw.xml
+index e2f1cfb..3a9e2ad 100644
+--- a/res/xml/default_workspace_adw.xml
++++ b/res/xml/default_workspace_adw.xml
+@@ -18,13 +18,28 @@
+ 
+     <!-- Hotseat (We use the screen as the position of the item in the hotseat) -->
+     <!-- Dialer, Messaging, [Maps/Music], Browser, Camera -->
+-        <resolve
+-        launcher:container="-101"
+-        launcher:screen="2"
+-        launcher:x="2"
+-        launcher:y="0" >
++      
++	  
++	  <favorite
++        launcher:packageName="com.android.gallery3d"
++        launcher:className="com.android.gallery3d.app.GalleryActivity"
++		launcher:container="-101"
++        launcher:screen="1"
++        launcher:x="1"
++        launcher:y="0" />
++	  
++	  	  
+         <favorite
++		    launcher:container="-101"
++            launcher:screen="2"
++            launcher:x="2"
++            launcher:y="0"
+             launcher:packageName="com.android.settings"
+             launcher:className="com.android.settings.Settings" />
+-    </resolve>
++	
++	
++	
++	
++	
++	
+ </favorites>

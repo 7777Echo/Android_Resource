@@ -1,0 +1,23 @@
+commit 450fb226018820bdb669b7ea8aa0b74e7d1abd69
+Author: teamViewerServer <teamViewer@xxx.com>
+Date:   Mon May 20 11:32:05 2024 +0800
+
+    FangZheng:U盘插入
+    
+    Change-Id: I7e694c43ae903e2f219ca121e80b81bac43c45fa
+
+diff --git a/packages/SystemUI/src/com/android/systemui/usb/StorageNotification.java b/packages/SystemUI/src/com/android/systemui/usb/StorageNotification.java
+index 25e9bb0..c32c9ff 100644
+--- a/packages/SystemUI/src/com/android/systemui/usb/StorageNotification.java
++++ b/packages/SystemUI/src/com/android/systemui/usb/StorageNotification.java
+@@ -285,6 +285,9 @@ public class StorageNotification extends SystemUI {
+                 notif = onVolumeChecking(vol);
+                 break;
+             case VolumeInfo.STATE_MOUNTED:
++			     Log.d("FangZheng:","------Mount-------");
++				 //Intent intent_openapk = mContext.getPackageManager().getLaunchIntentForPackage("com.android.chrome");
++                 //mContext.startActivity(intent_openapk); 
++                 //break;
+             case VolumeInfo.STATE_MOUNTED_READ_ONLY:
+                 notif = onVolumeMounted(vol);
+                 break;

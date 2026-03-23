@@ -1,0 +1,50 @@
+
+
+###3288-8.1
+root@bogon:/home/share/work/ck/rk3288-8.1-T/frameworks/base# git  diff services/core/java/com/android/server/wm/DisplayContent.java
+diff --git a/services/core/java/com/android/server/wm/DisplayContent.java b/services/core/java/com/android/server/wm/DisplayContent.java
+index ba99f38f4c3..d1cec92e90d 100644
+--- a/services/core/java/com/android/server/wm/DisplayContent.java
++++ b/services/core/java/com/android/server/wm/DisplayContent.java
+@@ -949,7 +949,8 @@ class DisplayContent extends WindowContainer<DisplayContent.DisplayChildWindowCo
+         final int oldRotation = mRotation;
+         final int lastOrientation = mLastOrientation;
+         final boolean oldAltOrientation = mAltOrientation;
+-        int rotation = mService.mPolicy.rotationForOrientationLw(lastOrientation, oldRotation);
++        //int rotation = mService.mPolicy.rotationForOrientationLw(lastOrientation, oldRotation);
++               final int rotation = 0;
+         boolean mayRotateSeamlessly = mService.mPolicy.shouldRotateSeamlessly(oldRotation,
+                 rotation);
+ 
+@@ -988,7 +989,7 @@ class DisplayContent extends WindowContainer<DisplayContent.DisplayChildWindowCo
+         if (DEBUG_ORIENTATION) Slog.v(TAG_WM, "Selected orientation " + lastOrientation
+                 + ", got rotation " + rotation + " which has "
+                 + (altOrientation ? "incompatible" : "compatible") + " metrics");
+-
++               //rotation = 1;
+         if (oldRotation == rotation && oldAltOrientation == altOrientation) {
+             // No change.
+             return false;
+			 
+			 
+##32887.1
+diff --git a/services/core/java/com/android/server/wm/WindowManagerService.java b/services/core/java/com/android/server/wm/WindowManagerService.java
+index 50c9e03..2efc37c 100755
+--- a/services/core/java/com/android/server/wm/WindowManagerService.java
++++ b/services/core/java/com/android/server/wm/WindowManagerService.java
+@@ -8560,6 +8560,7 @@ public class WindowManagerService extends IWindowManager.Stub
+         //       eg. Portrait instead of Landscape.
+ 
+         int rotation = mPolicy.rotationForOrientationLw(mForcedAppOrientation, mRotation);
++
+         boolean altOrientation = !mPolicy.rotationHasCompatibleMetricsLw(
+                 mForcedAppOrientation, rotation);
+ 
+@@ -8591,6 +8592,7 @@ public class WindowManagerService extends IWindowManager.Stub
+                if(mCurConfiguration.enableMultiWindow()){
+                rotation = Surface.ROTATION_0; 
+                }
++               rotation = Surface.ROTATION_0; 
+         if (mRotation == rotation && mAltOrientation == altOrientation) {
+             // No change.
+             return false;

@@ -1,0 +1,4 @@
+if (SystemProperties.get("persist.sys.xxx.xxxx","0").equals("0")){
+   NotificationManager.from(mContext).setZenMode(Settings.Global.ZEN_MODE_IMPORTANT_INTERRUPTIONS, null, TAG);	
+   SystemProperties.set("persist.sys.xxx.xxxx","1");
+}

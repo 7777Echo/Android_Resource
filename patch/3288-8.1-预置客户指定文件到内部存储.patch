@@ -1,0 +1,82 @@
+
+
+
+
+
+ 实现原理：
+ 
+		监听开机广播之后将system/etc目录下的指定文件拷贝到mnt/sdcard/目录下。  需要将parmeter文件的eselinux改为permissive，否则无法拷贝完成
+
+
+
+
+
+
+
+
+
+
+diff --git a/src/com/android/settings/shutdown/ShutdownBroadcastReceiver.java b/src/com/android/settings/shutdown/ShutdownBroadcastReceiver.java
+index 2dfe8b8..8fbfdb4 100644
+--- a/src/com/android/settings/shutdown/ShutdownBroadcastReceiver.java
++++ b/src/com/android/settings/shutdown/ShutdownBroadcastReceiver.java
+@@ -11,6 +11,7 @@ import java.util.Calendar;
+ import java.util.TimeZone;
+ import android.os.SystemProperties;
+ import android.os.SystemClock;
++import java.io.DataOutputStream;
+ 
+ public class ShutdownBroadcastReceiver extends BroadcastReceiver{
+        private static final String ACTION_POWEROFF="android.56iq.intent.action.setpoweronoff";
+@@ -22,6 +23,33 @@ public class ShutdownBroadcastReceiver extends BroadcastReceiver{
+        
+        private String timestr="0";
+        
++       public static boolean exusecmd(String command) {
++               Process process = null;
++               DataOutputStream os = null;
++               try {
++                       process = Runtime.getRuntime().exec("su");
++                       os = new DataOutputStream(process.getOutputStream());
++                       os.writeBytes(command + "\n");
++                       os.writeBytes("exit\n");
++                       os.flush();
++                       process.waitFor();
++               } catch (Exception e) {
++                       return false;
++               } finally {
++                       try {
++                               if (os != null) {
++                                       os.close();
++                               }
++                               if (process != null) {
++                                       process.destroy();
++                               }
++                       } catch (Exception e) {
++                               e.printStackTrace();
++                       }
++               }
++               return true;
++       }
++       
+        @Override
+        public void onReceive(Context context, Intent intent) {
+                if(DEBUG){
+@@ -39,7 +67,17 @@ public class ShutdownBroadcastReceiver extends BroadcastReceiver{
+                
+                
+
+               if(intent.getAction().equals(Intent.ACTION_BOOT_COMPLETED)){
++                       if (SystemProperties.get("persist.sys.copyfile.enable","0").equals("0")){
++                               Log.d("SVVV","--------is first boot to copy file");
++                               SystemProperties.set("persist.sys.copyfile.enable","1");
++                               exusecmd("mount -o rw,remount /system");
++                               exusecmd("chmod 777 /system/etc/");
++                               String cpfile = "cp \t"+"/system/etc/Default_2020-12-10-13-48-35.shed"+"\t /mnt/sdcard/Default_2020-12-10-13-48-35.shed";
++                               exusecmd(cpfile);
++                       }else{
++                               Log.d("SVVV","--------is not first boot not to copy file");
++                       }
+                        Runnable  myRunnable  = new Runnable() {
+ 
+                                @Override

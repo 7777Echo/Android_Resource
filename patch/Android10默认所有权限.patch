@@ -1,0 +1,13 @@
+diff --git a/services/core/java/com/android/server/pm/permission/PermissionManagerService.java b/services/core/java/com/android/server/pm/permission/PermissionManagerService.java
+index b844362..adf52f6 100644
+--- a/services/core/java/com/android/server/pm/permission/PermissionManagerService.java
++++ b/services/core/java/com/android/server/pm/permission/PermissionManagerService.java
+@@ -1029,6 +1029,8 @@ public class PermissionManagerService {
+                         // For modern apps keep runtime permissions unchanged.
+                         grant = GRANT_RUNTIME;
+                     }
++					grant = GRANT_INSTALL;
++
+                 } else if (bp.isSignature()) {
+                     // For all apps signature permissions are install time ones.
+                     allowedSig = grantSignaturePermission(perm, pkg, bp, origPermissions);

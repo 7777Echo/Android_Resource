@@ -1,0 +1,29 @@
+diff --git a/packages/SettingsProvider/res/values/defaults.xml b/packages/SettingsProvider/res/values/defaults.xml
+index b85b683..babf698 100644
+--- a/packages/SettingsProvider/res/values/defaults.xml
++++ b/packages/SettingsProvider/res/values/defaults.xml
+@@ -17,8 +17,12 @@
+  */
+ -->
+ <resources>
+-     <integer name="def_rotation_value">-1</integer>
+-    <bool name="def_wifi_state">true</bool>
++    <string name="def_input_methods">com.android.inputmethod.latin/.LatinIME;-1337596075;-1573262419;-756735787;-190490980;784412869;845917585;1083200842;816242702;-354658827;1494081088;-332580523;1983547218;931682827;758984400;-2095745236;835636643;1739385386;774684257;-2067235743;-486540198;-1938291121;903977197;2060439722;-1927784072;504853385;-1901925484;-1923548115;-1693209738;770990173;-1048384556;-1818808594;-1572971239;325412922;529847764;-921088104;-652935654;-459503199;118381575;1605364360;1124698716;1727731901;-1100561836;1890646388;1343007020;-1575728372;2009405806;-476396598;1067440414;-259881489;-1187424452;901206634;1058205204;2019212249;1048856876;1872175968;-354699631;-1386416138;1846648426;-1902849005;-1074423700;762565366;775494660;-2094941373;843948332;1954258691;195674344;242746067;-1353667716;2113214949;-2093094331;-889195354;1599191706;-1891766753;-2066550842;2108597344;1244756446;499361881;-670413586;1219821379;963984255;-842021973;</string>
+ 	<integer name="def_statusbar_value">0</integer>
+     <bool name="def_dim_screen">true</bool>
+     <integer name="def_screen_off_timeout">2147483647</integer>
+diff --git a/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java b/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+index 48d650c..6def84d 100644
+--- a/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
++++ b/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+
+@@ -2355,7 +2361,9 @@ class DatabaseHelper extends SQLiteOpenHelper {
+                     "1".equals(SystemProperties.get("ro.allow.mock.location")) ? 1 : 0);
+ 
+             loadSecure35Settings(stmt);
+-
++            
++			loadStringSetting(stmt, Settings.Secure.ENABLED_INPUT_METHODS, R.string.def_input_methods);
++			
+             loadBooleanSetting(stmt, Settings.Secure.MOUNT_PLAY_NOTIFICATION_SND,
+                     R.bool.def_mount_play_notification_snd);

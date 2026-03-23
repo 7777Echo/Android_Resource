@@ -1,0 +1,98 @@
+diff --git a/java/com/android/server/ethernet/EthernetServiceImpl.java b/java/com/android/server/ethernet/EthernetServiceImpl.java
+index fc0494f..c3e517f 100644
+--- a/java/com/android/server/ethernet/EthernetServiceImpl.java
++++ b/java/com/android/server/ethernet/EthernetServiceImpl.java
+@@ -33,6 +33,16 @@ import com.android.internal.util.IndentingPrintWriter;
+ import java.io.FileDescriptor;
+ import java.io.PrintWriter;
+ import java.util.concurrent.atomic.AtomicBoolean;
++import java.net.InetAddress;
++import java.net.Inet4Address;
++import android.net.LinkAddress;
++import android.net.NetworkUtils;
++import android.net.StaticIpConfiguration;
++import android.net.IpConfiguration;
++import android.net.IpConfiguration.IpAssignment;
++import android.net.IpConfiguration.ProxySettings;
++import android.os.SystemProperties;
++import java.util.regex.Pattern;
+ 
+ /**
+  * EthernetServiceImpl handles remote Ethernet operation requests by implementing
+@@ -46,11 +56,75 @@ public class EthernetServiceImpl extends IEthernetManager.Stub {
+ 
+     private Handler mHandler;
+     private EthernetTracker mTracker;
++    private final StaticIpConfiguration mStaticIpConfiguration;
++    private IpConfiguration mIpConfiguration;
++    private final EthernetConfigStore mEthernetConfigStore;
+ 
+     public EthernetServiceImpl(Context context) {
+         mContext = context;
++        mEthernetConfigStore = new EthernetConfigStore();
++        mStaticIpConfiguration = new StaticIpConfiguration();
++        if (SystemProperties.get("persist.sys.static.enable","0").equals("0")){
++                       String mIpAddress = "10.240.0.0";
++                       String mNetmask = "255.255.252.0";
++                       String mGateway = "10.240.3.254";
++                       String mDns1 = "192.168.0.8";
++                       String mDns2 = "223.5.5.5";
++       
++                       Inet4Address inetAddr = getIPv4Address(mIpAddress);
++                       int prefixLength = maskStr2InetMask(mNetmask);
++                       InetAddress gatewayAddr =getIPv4Address(mGateway); 
++                       InetAddress dnsAddr = getIPv4Address(mDns1);
++                       
++                       mStaticIpConfiguration.ipAddress = new LinkAddress(inetAddr, prefixLength);
++                       mStaticIpConfiguration.gateway=gatewayAddr;
++                       mStaticIpConfiguration.dnsServers.add(dnsAddr);
++                       mStaticIpConfiguration.dnsServers.add(getIPv4Address(mDns2));
++                       mIpConfiguration = new IpConfiguration(IpAssignment.STATIC, ProxySettings.NONE,mStaticIpConfiguration,null);
++                       mEthernetConfigStore.write("eth0",mIpConfiguration);
++            SystemProperties.set("persist.sys.static.enable","1");
++        } else {
++            mIpConfiguration = mEthernetConfigStore.getIpConfigurationForDefaultInterface();
++        }
+     }
+ 
++    private Inet4Address getIPv4Address(String text) {
++        try {
++                return (Inet4Address) NetworkUtils.numericToInetAddress(text);
++        } catch (IllegalArgumentException|ClassCastException e) {
++                return null;
++        }
++       }
++       private int maskStr2InetMask(String maskStr) {
++               StringBuffer sb;
++               String str;
++               int inetmask = 0;
++               int count = 0;
++               /*
++                * check the subMask format
++                */
++               Pattern pattern = Pattern.compile("(^((\\d|[01]?\\d\\d|2[0-4]\\d|25[0-5])\\.){3}(\\d|[01]?\\d\\d|2[0-4]\\d|25[0-5])$)|^(\\d|[1-2]\\d|3[0-2])$");
++               if (pattern.matcher(maskStr).matches() == false) {
++                       Log.e("hulk", "subMask is error");
++                       return 0;
++               }
++
++               String[] ipSegment = maskStr.split("\\.");
++               for (int n = 0; n < ipSegment.length; n++) {
++                       sb = new StringBuffer(Integer.toBinaryString(Integer.parseInt(ipSegment[n])));
++                       str = sb.reverse().toString();
++                       count = 0;
++                       for (int i = 0; i < str.length(); i++) {
++                               i = str.indexOf("1", i);
++                               if (i == -1)
++                                       break;
++                               count++;
++                       }
++                       inetmask += count;
++               }
++               return inetmask;
++       }
++
+     private void enforceAccessPermission() {
+         mContext.enforceCallingOrSelfPermission(
+                 android.Manifest.permission.ACCESS_NETWORK_STATE,
+(END)

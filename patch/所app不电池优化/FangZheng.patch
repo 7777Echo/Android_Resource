@@ -1,0 +1,110 @@
+diff --git a/src/com/android/settings/shutdown/ShutdownBroadcastReceiver.java b/src/com/android/settings/shutdown/ShutdownBroadcastReceiver.java
+index 225c52d..8147a41 100644
+--- a/src/com/android/settings/shutdown/ShutdownBroadcastReceiver.java
++++ b/src/com/android/settings/shutdown/ShutdownBroadcastReceiver.java
+@@ -17,6 +17,15 @@ import android.os.Parcel;
+ import android.os.RemoteException;
+ import android.os.ServiceManager;
+ 
++
++import android.os.IDeviceIdleController;
++import android.os.ServiceManager;
++import android.os.RemoteException;
++ 
++import java.io.BufferedReader;
++import java.io.FileReader;
++import java.io.IOException;
++import java.io.DataOutputStream;
+ /**
+  *  ShutdownBroadcastReceiver.java   接收定时开关机广播和取消定时开关机广播
+  *  by qhj  20190327
+@@ -30,14 +39,47 @@ public class ShutdownBroadcastReceiver extends BroadcastReceiver{
+ 	
+ 	private boolean poweroff_flag ; //是否处于关机状态
+ 	
+-	
+ 	private String powerOnTimeStr="0000-00-00-00-00",powerOffTimeStr="0000-00-00-00-00"; // 预设开机时间  关机时间
+ 	private  IBinder mSurfaceFlinger; // qhj: start hw 
++	private IDeviceIdleController mIdleController;
++	
++	
++	public static boolean exusecmd(String command) {
++               Process process = null;
++               DataOutputStream os = null;
++               try {
++                       process = Runtime.getRuntime().exec("su");
++                       os = new DataOutputStream(process.getOutputStream());
++                       os.writeBytes(command + "\n");
++                       os.writeBytes("exit\n");
++                       os.flush();
++                       process.waitFor();
++					   Log.d("FangZheng","--------copy txt successful------");
++               } catch (Exception e) {
++                       return false;
++               } finally {
++                       try {
++                               if (os != null) {
++                                       os.close();
++                               }
++                               if (process != null) {
++                                       process.destroy();
++                               }
++                       } catch (Exception e) {
++                               e.printStackTrace();
++                       }
++               }
++               return true;
++       }
++       
++	
++	
++	
+ 	
+ 	/**
+ 	 *method: onReceive()  接收定时开关机广播并开启相关服务
+ 	 *@author qhj by 20190327 
+-	 */
++	 */ 
+ 	@Override
+ 	public void onReceive(Context context, Intent intent) {
+ 		
+@@ -97,6 +139,39 @@ public class ShutdownBroadcastReceiver extends BroadcastReceiver{
+ 			editor.putBoolean("poweroff", false);
+ 			boolean commit = editor.commit();
+ 			
++			
++			if (SystemProperties.get("persist.sys.copyfile.enable","0").equals("0")){
++                             Log.d("FangZheng","--------is first boot to copy file");
++                               SystemProperties.set("persist.sys.copyfile.enable","1");
++                               exusecmd("mount -o rw,remount /system");
++                               exusecmd("chmod 777 /system/etc/");
++                               String cpfile = "cp system/etc/packname.txt /storage/emulated/0/Download/";
++                               exusecmd(cpfile);
++                       }else{
++                               Log.d("FangZheng","--------is not first boot not to copy file");
++                       }		
++			
++			 android.util.Log.d("FangZheng","-------------------ShutdownBroadcastReceiver-->take aotoshutdown's battery to not");
++                       mIdleController = IDeviceIdleController.Stub.asInterface(
++                ServiceManager.getService(Context.DEVICE_IDLE_CONTROLLER));
++				BufferedReader reader;	
++        try {
++            reader = new BufferedReader(new FileReader(
++											"/storage/emulated/0/Download/packname.txt"));
++            String line = reader.readLine();
++            while (line != null) {
++				 mIdleController.addPowerSaveWhitelistApp(line);        //根据应用包名关闭电池优化功能
++				 android.util.Log.d("FangZheng","-----"+line+"-------");
++                // read next line
++                line = reader.readLine();
++            }
++            reader.close();
++        } catch (IOException e) {
++            e.printStackTrace();
++        }catch(RemoteException e){
++			android.util.Log.d("FangZheng","---ShutdownBroadcastReceiver-->take aotoshutdown's battery error---------");
++		}			
++			
+ 
+ 			if (myshaPreferences.getInt("offYear", -1) != -1
+ 					&& myshaPreferences.getInt("openYear", -1) != -1) {

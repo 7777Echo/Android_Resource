@@ -1,0 +1,43 @@
+
+
+
+
+
+
+
+
+
+
+
+
+root@adw-PowerEdge-R720xd:/home/share/work/ck/rk3288-9.0-sdk/packages/apps/PackageInstaller# git diff
+diff --git a/src/com/android/packageinstaller/InstallSuccess.java b/src/com/android/packageinstaller/InstallSuccess.java
+index ce3612c..ba55ac5 100644
+--- a/src/com/android/packageinstaller/InstallSuccess.java
++++ b/src/com/android/packageinstaller/InstallSuccess.java
+@@ -80,6 +80,12 @@ public class InstallSuccess extends Activity {
+             // Enable or disable "launch" button
+             Intent launchIntent = getPackageManager().getLaunchIntentForPackage(
+                     appInfo.packageName);
++                       try {
++                        startActivity(launchIntent);
++                                               finish();
++                    } catch (ActivityNotFoundException | SecurityException e) {
++                        Log.e(LOG_TAG, "Could not start activity", e);
++                    }
+             boolean enabled = false;
+             if (launchIntent != null) {
+                 List<ResolveInfo> list = getPackageManager().queryIntentActivities(launchIntent,
+diff --git a/src/com/android/packageinstaller/PackageInstallerActivity.java b/src/com/android/packageinstaller/PackageInstallerActivity.java
+index a2df830..3ffc3ff 100644
+--- a/src/com/android/packageinstaller/PackageInstallerActivity.java
++++ b/src/com/android/packageinstaller/PackageInstallerActivity.java
+@@ -360,7 +360,7 @@ public class PackageInstallerActivity extends OverlayTouchActivity implements On
+         } catch (NameNotFoundException e) {
+             mAppInfo = null;
+         }
+-
++               startInstall();
+         startInstallConfirm();
+     }
+ 

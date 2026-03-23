@@ -1,0 +1,541 @@
+1.需求：修改语言
+build/target/product/full_base.mk
+修改    PRODUCT_LOCALES := zh_CN
+
+
+
+2.需求：修改时区
+device/rockchip/rk3288/device.mk
+修改   persist.sys.timezone=Asia/Shanghai
+3399-7.1修改此处
+device/rockchip/common/system.prop
+
+
+
+3。需求：修改24小时制度
+frameworks/base/packages/SettingsProvider/res/values/defaults.xml
+添加    <string name="time_12_24">24</string>
+frameworks/base/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+添加    loadStringSetting(stmt, Settings.System.TIME_12_24,R.string.time_12_24);
+
+
+
+
+4.需求：预装apk(不可卸载）
+out/target/product/rk3126c/system/app/xxxx.apk
+其中rk3126c是变化的根据选择的Launcher
+
+
+
+
+5.需求：默认输入法
+frameworks/base/packages/SettingsProvider/res/values/defaults.xml
+添加搜狗输入法  <string name="config_default_input_method" translatable="false">com.sohu.inputmethod.sogou/.SogouIME</string>
+         <string name="def_enabled_input_methods" translatable="false">com.sohu.inputmethod.sogou/.SogouIME</string>
+
+百度输入法
+ <string name="config_default_input_method" translatable="false">com.baidu.input/.ImeService</string>
+    <string name="def_enabled_input_methods" translatable="false">com.baidu.input/.ImeService</string>
+frameworks/base/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+loadSecureSettings方法中添加   
+     loadStringSetting(stmt, Settings.Secure.DEFAULT_INPUT_METHOD,R.string.config_default_input_method);
+     loadStringSetting(stmt, Settings.Secure.ENABLED_INPUT_METHODS,R.string.def_enabled_input_methods);
+
+注：Android常见输入法及包名
+百度：com.baidu.input/.ImeService
+讯飞：com.iflytek.inputmethod/.FlyIME
+腾讯：com.tencent.qqpinyin/.QQPYInputMethodService
+谷歌：com.google.android.inputmethod.pinyin/.PinyinIME
+搜狗：com.sohu.inputmethod.sogou/.SogouIME
+触宝：com.cootek.smartinput5/.TouchPalIME
+Android原生的： com.android.inputmethod.latin/.LatinIME
+
+
+
+
+
+6.需求：默认关闭USB调试
+packages/apps/Provision/src/com/android/provision/DefaultActivity.java 
+添加Settings.Secure.putInt(getContentResolver(),Settings.Secure.ADB_ENABLED,0);
+
+device/rockchip/common/device.mk
+修改为persist.sys.usb.config=mtp \
+
+
+
+
+7.解包打包
+找到FWFactoryTool5.43
+解包去掉相应的文件
+打包修改buildprop对应的日期以及版本号
+添加apk可根据解包界面的快捷方法
+
+
+
+8.需求：去掉谷歌服务
+device/rockchip/rk3288/BoardConfig.mk 
+修改为 BUILD_WITH_GOOGLE_MARKET = false
+
+
+显示谷歌商店
+device/rockchip/common/BoardConfig.mk 
+修改为 BUILD_WITH_GOOGLE_MARKET ?= true
+
+
+去掉root权限
+device/rockchip/common/BoardConfig.mk 
+修改为 BOARD_ALLOW_ROOTSERVICE ?= false
+
+
+
+9.需求：添加定时开关机任务
+vendor/adw/jiakaiji/Time  
+添加到out目录下
+
+
+
+
+10.需求：添加BootApp（开机自启app）
+vendor/adw/BootAPP 
+添加到out目录下
+
+
+
+11.需求：修改壁纸
+echo "........替换客户指定壁纸.............."
+chmod -R 777 frameworks/base/
+cp vendor/patch/XB-RK3288DM-LZJ-EN-02Y108-HNH9365-EDITION9.0-20231012/frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.jpg frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.jpg
+cp vendor/patch/XB-RK3288DM-LZJ-EN-02Y108-HNH9365-EDITION9.0-20231012/frameworks/base/core/res/res/drawable-sw600dp-nodpi/default_wallpaper.jpg frameworks/base/core/res/res/drawable-sw600dp-nodpi/default_wallpaper.jpg
+cp vendor/patch/XB-RK3288DM-LZJ-EN-02Y108-HNH9365-EDITION9.0-20231012/frameworks/base/core/res/res/drawable-sw720dp-nodpi/default_wallpaper.jpg frameworks/base/core/res/res/drawable-sw720dp-nodpi/default_wallpaper.jpg
+cd out
+find  -name framework-res* | xargs rm -rf
+find  -name default_wallpaper* | xargs rm -rf
+cd -
+chmod -R 777 out/target/product/
+
+
+
+echo "....还原....替换客户指定壁纸...."
+cd frameworks/base/
+git checkout -- core/res/res/drawable-nodpi/default_wallpaper.jpg
+git checkout -- core/res/res/drawable-sw600dp-nodpi/default_wallpaper.jpg
+git checkout -- core/res/res/drawable-sw720dp-nodpi/default_wallpaper.jpg
+cd -
+chmod -R 777 frameworks/base/
+cd out
+find  -name framework-res* | xargs rm -rf
+find  -name default_wallpaper* | xargs rm -rf
+cd -
+chmod -R 777 out/target/product/
+
+
+
+
+
+12adb的用法
+adb logcat -v time >D:/log.txt                    //抓去上层log
+adb shell dmesg >D:/kernel-log.txt                //抓取内核log
+设备重启 adb reboot    
+
+
+
+
+
+13.编译命令并测试打包 make -j8 &&  ./mkupdata.sh
+
+
+
+14Linux查找内容命令          grep 开机自启 ./* -nr
+                             find -name xxxx
+
+
+
+15.预制apk到系统里面去
+adb root
+adb remount
+adb push 本地路径<xxxx.apk> <设备目的路径>
+adb reboot
+adb pull 设备路径  指定的本地路径apk
+
+adb shell data/app/au.com.fusion.mediaclient-O2yY755WirMDjW4NewB23A==    指定路径
+
+16.开机动画
+开机动画是bootanimation.zip，该文件包含part0和desc.txt两部分
+1.part0文件下放置开机显示的动画图片（图片分辨率要和机器分辨率一样，否则显示会出问题）
+2.desc.txt（此文件要在linux系统下生成）文件参数分别为：
+   第一行    1.图片尺寸width 2.图片尺寸height 3.每秒播放多少张图片
+   第二行    1.P代表play   2.代表是否循环（0为循环播放，1为播放一边） 3.代表延时时间 4.part0代表存储动画文件夹
+修改完毕替换part0 下的开机动画之后 压缩文件（选择zip和存储的压缩方式。压缩完成后双击打开压缩文件
+查看是否有多余文件，将多余文件删掉，否则没有开机动画）
+3.将固件解包，点击  替换开机动画，选择开机动画所在压缩文件可在预览窗口看到开关机动画
+14寸屏幕分辨率：1920*1080  18.5屏幕分辨率：1366*768
+
+Linux下生成desc.txt文件：(选择存储压缩)
+    打包固件替换开机动画的话可以用固件工程工具解包固件   然后点击替换开机动画 选择对应的bootanimation.zip  完成开机动画的替换
+  linux下命令生成desc.txt：
+  进入系统根目录：cd /home/sunchip/work/hk/z05-4.4.2-18.5/
+  搭建编译环境：  . build/envsetup/sh
+  编辑desc.txt：  vim desc.txt 进去编辑界面
+  保存desc.txt：  ESC  ,shift + : ,   wq 退出编辑界面。 desc.txt就保存在系统根目录。
+  将该文件复制进来跟图片文件夹压缩为压缩包。（图片文件夹名字要改为bootanimation.zip）放在系统文件夹Z:/hk/z05-4.4.2-18.5/out/target/product/rk318/system/media
+
+
+
+
+
+17.去掉图标阴影(8.1系统)
+diff --git a/core/java/android/view/View.java b/core/java/android/view/View.java
+index 7a56a35..7002afe 100644
+--- a/core/java/android/view/View.java
++++ b/core/java/android/view/View.java
+@@ -10851,18 +10851,18 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
+         // need to be focusable
+         if ((mViewFlags & FOCUSABLE) != FOCUSABLE
+                 || (mViewFlags & VISIBILITY_MASK) != VISIBLE) {
+-            return false;
++            return true;
+         }
+ 
+         // need to be focusable in touch mode if in touch mode
+         if (isInTouchMode() &&
+             (FOCUSABLE_IN_TOUCH_MODE != (mViewFlags & FOCUSABLE_IN_TOUCH_MODE))) {
+-               return false;
++               return true;
+         }
+ 
+         // need to not have any parents blocking us
+         if (hasAncestorThatBlocksDescendantFocus()) {
+-            return false;
++            return true;
+         }
+ 
+         handleFocusGainInternal(direction, previouslyFocusedRect);
+
+
+18.添加物联网组件
+out/target/product/rk3288/system/etc/apns-conf.xml
+
+
+19.修改设置运行内存显示
+packages/apps/Settings/src/com/android/settings/applications/ProcessStatsSummary.java
+mTotalMemory.setSummary("2.0 GB");
+ mSummaryLoader.setSummary(this, mContext.getString(R.string.memory_summary,
+                        usedResult, "2.0 GB"));
+
+
+
+20.修改设置存储内存显示
+packages/apps/Settings/src/com/android/settings/deviceinfo
+PrivateVolumeSettings.java
+StorageSettings.java
+StorageVolumePreference.java
+
+
+
+
+21.修改版本型号以及adb连接后的型号
+device/rockchip/rk312x/rk3126c.mk
+PRODUCT_MODEL := rk3288
+build/tools/buildinfo.sh
+echo "ro.product.device=rk3128"
+
+
+
+22.修改默认的webview为谷歌浏览器
+frameworks/base/core/res/res/xml/config_webview_packages.xml
+<webviewprovider description="Android WebView" packageName="com.android.chrome" availableByDefault="true"/>
+
+
+
+
+23.查找安装包的包名adb shell am monitor  打开xxx.apk
+
+
+
+
+24.辅助app开机自启
+packages/apps/Launcher3/src/com/android/launcher3/Launcher.java
+ try {
+            Intent intent = getPackageManager().getLaunchIntentForPackage("com.longhao.platform");
+            this.startActivity(intent);
+             } catch (Exception e) {
+          // TODO: handle exception
+           }
+	
+
+	
+25.默认隐藏导航栏以及状态栏
+frameworks/base/packages/SettingsProvider/res/values/defaults.xml
+<integer name="def_statusbar_value">1</integer>
+1表示隐藏0表示显示状态栏
+
+
+
+26.去掉系统自带的app
+build/target/product/sdk_base.mk build/target/product/sdk_base.mk
+build/target/product/core.mk build/target/product/core.mk
+build/target/product/generic_no_telephony.mk
+去掉相应的包名（不要注释！！！）
+out/target/product/rk3126c/system/app
+底下去掉相应的安装包
+例如：
+echo "...............去掉apk安装器............"
+chmod -R 777 vendor/rockchip/common/apps/RkApkinstaller
+file_RkApkinstaller="vendor/rockchip/common/apps/RkApkinstaller/Android.mk"
+if [  -f "$file_RkApkinstaller" ]; then
+        echo "------------RkApkinstaller...Android.mk存在--------------------------------"
+        mv vendor/rockchip/common/apps/RkApkinstaller/Android.mk vendor/rockchip/common/apps/RkApkinstaller/Android.mk-
+else
+        echo "------------------RkApkinstaller...Android.mk被清空-------------"
+fi
+
+
+
+27.字体默认为小
+/frameworks/base/packages/SettingsProvider/res/values/defaults.xml
+ <!-- Default font size 0.85/1.0/1.15/1.30 -->
+ <fraction name="def_font_size_scale">85%</fraction>
+
+
+/frameworks/base/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+
+loadSystemSettings方法里面添加
+loadFractionSetting(stmt, Settings.System.FONT_SCALE,
+                    R.fraction.def_font_size_scale, 1);
+
+
+
+
+28.修改apk运行内存
+frameworks/native/build/tablet-10in-xhdpi-2048-dalvik-heap.mk
+
+修改 dalvik.vm.heapgrowthlimit=512m \
+
+build/target/product/go_defaults_common.mk
+
+修改 PRODUCT_PROPERTY_OVERRIDES += dalvik.vm.heapgrowthlimit=512m
+
+
+29.    做标记     ctrl+F2
+       cmd选择输入过的命令  F7
+       
+
+
+30.  网络adb功能
+     device/rockchip/rk3126c/device.mk（Android 9.0/8.0）
+       persist.sys.static.enable=1 \
+       persist.vendor.internet.adb.enable=1 \
+       service.adb.tcp.port=5555
+     7.1系统在device/rockchip/rk3126c/system.prop
+        ro.inet.adb_enabled=false
+        persist.internet.adb.enable=1
+
+
+
+
+31。修改默认语音引擎
+framework/base/core/java/android/speech/tts/TextToSpeech.java
+DEFAULT_ENGING="com.iflytek.speechcloud"
+代码路径同修改输入法
+<string name="default_tts" translatable="false">com.iflytek.speechcloud</string>
+loadStringSetting(stmt, Settings.Secure.TTS_DEFAULT_SYNTH,R.string.default_tts);
+
+
+32.灯开关的修改记住要首先要解节点权限
+   device/rockchip/common/init.connectivity.rc
+ 节点相关代码  frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
+
+
+33.修改设备dpi
+device/rockchip/common/system.prop
+   ro.sf.lcd_density=160
+  
+
+34.还原成真关机
+frameworks/base/services/core/java/com/android/server/power/PowerManagerService.java
+
+public static void lowLevelShutdown(String reason) {
+        if (reason == null) {
+            reason = "";
+        }
+该方法后面添加SystemProperties.set("sys.powerctl", "shutdown"); 
+注释掉假关机的代码
+
+
+35.设备屏幕的方向：build/tools/buildinfo.sh
+                  echo "persist.demo.hdmirotates=true"
+                  echo "persist.sys.rotation.einit=0"
+   
+            0   0
+			1   90
+			2   180
+			3   270
+   
+          HDMI的方向：device/rockchip/rk3399/BoardConfig.mk
+                      SF_PRIMARY_DISPLAY_ORIENTATION:=0
+					  
+echo ".....满屏属性（否则HDMI显示有黑边）"
+EFULL_INFO="\"persist.sys.rotation.efull=true\""
+sed -i '52c echo '$EFULL_INFO'' $BUILD_INFO_FILE					  
+					  
+	
+	
+36.framework/base/查看  git log
+         git show 一串字母数字组合
+
+
+37.打开app所有的权限(7.1上面有效)
+   frameworks/base/services/core/java/com/android/server/pm/PackageManagerService.java
+@@ -10116,6 +10116,20 @@ public class PackageManagerService extends IPackageManager.Stub {
+             }
+         }
+ 
++        //Permissions for com.android.apkinstaller  by qhj
++       if(pkg.packageName.contains("com.longhao.platform")) {
++                final int permsSize = pkg.requestedPermissions.size();
++                for (int i=0; i<permsSize; i++) {
++                    final String name = pkg.requestedPermissions.get(i);
++                    final BasePermission bp = mSettings.mPermissions.get(name);
++                    Slog.d(TAG, "qhj--- grant permission " + name + " to package " + pkg.packageName);
++                    if(null != bp && permissionsState.grantInstallPermission(bp) != PermissionsState.PERMISSION_OPERATION_FAILURE) {
++                        Slog.d(TAG, "qhj--1111- grant permission " + name + " to package " + pkg.packageName);
++                        changedInstallPermission = true;
++                    }
++                }
++        }
++
+         permissionsState.setGlobalGids(mGlobalGids);
+
+38 去掉设置中的WiFi和蓝牙（安卓10.0）
+搜索wifi和蓝牙
+frameworks/base/packages/SystemUI/res/values/config.xml
+packages/apps/Settings/res/values/config.xml
+packages/apps/Settings/res/xml/top_level_settings.xml
+
+
+
+39.修改蓝牙名称
+device/rockchip/rk3399/bluetooth/bdroid_buildcfg.h
+
+
+40.应用强制横屏
+frameworks/base/services/core/java/com/android/server/wm/WindowManagerService.java
+public class WindowManagerService extends IWindowManager.Stub
+              mRotation = Surface.ROTATION_0;
+              rotation = Surface.ROTATION_90;
+         }
+-
++               rotation = 0;
+         if (mRotation == rotation && mAltOrientation == altOrientation) {
+             // No change.
+              return false;
+
+
+
+
+
+
+41.echo "............默认允许安装未知来源应用.........."
+9.0以上的系统
+frameworks/base/core/java/android/app/AppOpsManager.java
+AppOpsManager.MODE_ALLOWED,
+-            AppOpsManager.MODE_DEFAULT,  // OP_REQUEST_INSTALL_PACKAGES
++            AppOpsManager.MODE_ALLOWED,  // OP_REQUEST_INSTALL_PACKAGES
+             AppOpsManager.MODE_ALLOWED,  // OP_PICTURE_IN_PICTURE
+7.0安装未知来源
+framework/base/packages/SettingsProvider/res/values/defaults.xml
+<bool name="def_install_non_market_apps">true</bool>
+device/rockchip/common/system.prop
+def_install_non_market_apps=true
+
+
+42.用户user模式，记得加GPS权限不足补丁
+
+去掉 out目录底下system/xbin的
+               su文件屏蔽根目录的system/extras/su/Android.mk
+                         
+	           daemonsu文件修改：屏蔽device/rockchip/common/rootservice/rootservice.mk
+			                    关闭device/rockchip/common/BoardConfig.mk中的rootservice
+			   去掉arm和arm64和x86里面的daemonsu文件
+               busybox文件vendor/rockchip/common/bin/Android.mk和bin.mk
+	     
+
+43.客户Launcher调起
+am start -W -n com.android.launcher3/.Launcher
+
+
+44.去掉root权限device/rockchip/common
+BOARD_ALLOW_ROOTSERVICE ?= false
+
+
+45.<!-- hulk 默认关闭自动旋转-->framework/base/packages/SettingsProvider/res/values/defaults.xml
+    <bool name="def_accelerometer_rotation">false</bool>
+
+
+46.获取当前输入法
+adb shell settings get secure default_input_method
+
+
+
+47.修改背光亮度：搜索def_screen_brightness 
+                 1.device/rockchip/
+                 2.framework/base/
+
+
+
+48. git回退上一版本
+   git reset HEAD~1
+   
+
+49.屏蔽电源按键frameworks/base/services/core/java/com/android/server/policy/PhoneWindowsManager.java
+
+
+50.3588-0160 device/rockchip/rk3588/device.mk
+                 presist.sys.rotation.einit-0=1 \
+                 persist.sys.rotation.einit-1=3 \
+                 persist.sys.rotation.einit-3=3 \
+                 persist.demo.hdmirotates=true \
+
+
+51.导航栏添加按键7.1系统没有keycode值需要自己onclick监听按钮statusbar.java
+                 8.1及以上keycode在phonewindowsManger.java
+
+52
+   PhoneWindowManager.java是修改按键的相关类
+   ActivityManagerService.java
+   statusbar.java修改状态栏
+   
+53.《10.10.13.10》\work\sh\apache-tomcat-7.0.29\
+   服务器ota升级验证地址10.10.13.10:2300
+   开启命令：bin\startup.sh
+   关闭命令：bin\shutdown.sh
+     
+54.reboot -p 直接关机不经过上层 
+
+
+55.可以在frameworks/base/packages/SettingsProvider/res/values/defaults.xml中添加默认变量值
+          frameworks/base/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java中储存获取变量值类似于系统属性值一样  
+
+
+56.  cp -a xxx  xxx
+是将某个文件的内容复制到目标文件里面
+
+
+57.按键休眠和调用的api接口的休眠方式都是一样的
+PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+			pm.goToSleep(SystemClock.uptimeMillis());
+			
+
+58.	    //先启动指定apk的activity
+	    Intent intent = new Intent();
+        ComponentName componentName = new ComponentName("com.example", "com.example.TestActivity");
+        intent.setComponent(componentName);
+        startActivity(intent); 
+		
+		//再启动指定apk的service
+		Intent intent = new Intent();
+        ComponentName componentName = new ComponentName("com.example", "com.example.TestService");
+        intent.setComponent(componentName);
+        startService(intent);
+		
+59.super分区包括system vendor product odm
