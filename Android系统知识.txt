@@ -5,5 +5,26 @@ Android开机流程
 --->挂载分区，启动各种native服务启动zygote进程
 --->所有APP和SystemServer 都是它fork出来的，预加载 framework 资源、系统类、共享库（减少应用启动开销）
 --->启动所有系统服务：AMS、PMS、WMS、PMS、PowerManagerService
---->开机动画与 SystemUI AMS 通知 WMS/SurfaceFlinger 显示 bootanimation。启动 SystemUI
+--->AMS 通知 WMS/SurfaceFlinger 显示 bootanimation。启动 SystemUI
 --->Launcher 启动（进入桌面）,系统发送全局广播 ACTION_BOOT_COMPLETED，标志开机完成。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
