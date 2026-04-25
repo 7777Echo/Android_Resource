@@ -1,0 +1,435 @@
+From 1a0fc9938a19b7a7a0791bbff75c182a053b7d88 Mon Sep 17 00:00:00 2001
+From: crmszslylkjyxgs_75579 <13077840501@163.com>
+Date: Mon, 20 Apr 2026 14:42:35 +0800
+Subject: [PATCH] =?UTF-8?q?=E8=AE=BE=E7=BD=AE=E4=B8=AA=E6=80=A7=E5=8C=96?=
+ =?UTF-8?q?=E6=B7=BB=E5=8A=A0=E6=8E=A7=E5=88=B6=E4=BB=A5=E5=A4=AA=E7=BD=91?=
+ =?UTF-8?q?=E5=88=86=E4=BA=AB=E7=83=AD=E7=82=B9=E7=BD=91=E5=85=B3=E5=9B=BA?=
+ =?UTF-8?q?=E5=AE=9A=E5=BC=80=E5=85=B3=E4=BB=A5=E5=8F=8A=E9=85=8D=E7=BD=AE?=
+ =?UTF-8?q?=E9=80=89=E9=A1=B9?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ packages/apps/Settings/AndroidManifest.xml    |  16 +++
+ .../apps/Settings/res/xml/getway_address.xml  |  27 +++++
+ .../res/xml/persionailze_settings.xml         |  18 +++
+ .../settings/BootCompletedReceiver.java       |  32 +++++
+ .../com/android/settings/GetWayAddress.java   | 114 ++++++++++++++++++
+ ...etworkShareSwitchPreferenceController.java | 100 +++++++++++++++
+ .../src/android/net/ip/IpServer.java          |   8 +-
+ 7 files changed, 311 insertions(+), 4 deletions(-)
+ create mode 100755 packages/apps/Settings/res/xml/getway_address.xml
+ create mode 100755 packages/apps/Settings/src/com/android/settings/BootCompletedReceiver.java
+ create mode 100755 packages/apps/Settings/src/com/android/settings/GetWayAddress.java
+ create mode 100755 packages/apps/Settings/src/com/android/settings/personalize/NetworkShareSwitchPreferenceController.java
+
+diff --git a/packages/apps/Settings/AndroidManifest.xml b/packages/apps/Settings/AndroidManifest.xml
+index d6b82dfb7bf..be42766f897 100644
+--- a/packages/apps/Settings/AndroidManifest.xml
++++ b/packages/apps/Settings/AndroidManifest.xml
+@@ -5176,6 +5176,22 @@
+                 android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
+                 android:value="true" />
+         </activity>
++        
++         <activity 
++                android:name=".GetWayAddress"
++                android:exported="true">
++         </activity>
++        
++        <receiver
++            android:name=".BootCompletedReceiver"
++            android:exported="true">
++            <intent-filter android:priority="999">
++                <action android:name="android.intent.action.BOOT_COMPLETED" />
++            </intent-filter>
++        </receiver>
++        
++        
++        
+         <!--Add timed restart settings for portworld tangweiwen 20250510 end-->
+ 
+         <!-- This is the longest AndroidManifest.xml ever. -->
+diff --git a/packages/apps/Settings/res/xml/getway_address.xml b/packages/apps/Settings/res/xml/getway_address.xml
+new file mode 100755
+index 00000000000..539b8c043f8
+--- /dev/null
++++ b/packages/apps/Settings/res/xml/getway_address.xml
+@@ -0,0 +1,27 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout 
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:tools="http://schemas.android.com/tools"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent"
++    android:orientation="vertical">
++
++<TextView 
++         android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:text="ip网关"  /> 
++		
++<EditText
++        android:id="@+id/my_fz_ip"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content" />
++
++ <Button 
++     android:id="@+id/my_fz_commit"
++     android:layout_width="match_parent"
++     android:layout_height="wrap_content"
++     android:text="提交确认"/>    
++    
++
++</LinearLayout>
++
+diff --git a/packages/apps/Settings/res/xml/persionailze_settings.xml b/packages/apps/Settings/res/xml/persionailze_settings.xml
+index 6c43fa0c26f..695e2794de3 100755
+--- a/packages/apps/Settings/res/xml/persionailze_settings.xml
++++ b/packages/apps/Settings/res/xml/persionailze_settings.xml
+@@ -72,6 +72,24 @@
+         android:key="timed_restart_settings"
+         android:title="@string/timed_restart_title_parent"
+         android:fragment="com.android.settings.personalize.timedrestart.TimedRestartSettings"/>
++       
++    <SwitchPreference
++        android:key="network_share"
++        android:title="以太网络共享"
++        settings:controller="com.android.settings.personalize.NetworkShareSwitchPreferenceController" />
++       
++
++    <PreferenceScreen
++        android:key="ip_port_adw"
++        android:title="热点分享网关设置"
++        android:summary="点击可输入指定的getway"
++        android:persistent="false">
++        <intent
++          android:action="android.intent.action.MAIN"
++          android:targetPackage="com.android.settings"
++          android:targetClass="com.android.settings.GetWayAddress"
++        />
++    </PreferenceScreen>
+ 
+     <!--<SwitchPreference
+         android:key="auto_copy_switch"
+diff --git a/packages/apps/Settings/src/com/android/settings/BootCompletedReceiver.java b/packages/apps/Settings/src/com/android/settings/BootCompletedReceiver.java
+new file mode 100755
+index 00000000000..1a1d926d89b
+--- /dev/null
++++ b/packages/apps/Settings/src/com/android/settings/BootCompletedReceiver.java
+@@ -0,0 +1,32 @@
++package com.android.settings; 
++ 
++import android.content.BroadcastReceiver;
++import android.content.Context;
++import android.content.Intent;
++import android.widget.Button;
++import android.net.TetheringManager;
++import android.os.SystemProperties;
++import android.net.ConnectivityManager;
++import static android.net.ConnectivityManager.TETHERING_BLUETOOTH;
++import static android.net.ConnectivityManager.TETHERING_USB;
++import static android.net.TetheringManager.TETHERING_ETHERNET;
++import android.util.Log;
++import android.widget.Toast;
++
++
++public class BootCompletedReceiver extends BroadcastReceiver {
++    @Override
++    public void onReceive(Context context, Intent intent) {
++      
++        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
++             //fangzheng add 以太网共享
++			TetheringManager mTetheringManager = (TetheringManager) context.getSystemService(Context.TETHERING_SERVICE); 
++			if ("1".equals(SystemProperties.get("persist.sys.mEthernetTether.switch", "0")) ){
++            Log.i("TetheringService", "Received intent to start tethering");
++				ConnectivityManager mCm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
++				mCm.startTethering(TETHERING_ETHERNET, true, new ConnectivityManager.OnStartTetheringCallback() {});
++		    }
++           
++        }
++    }  
++}
+\ No newline at end of file
+diff --git a/packages/apps/Settings/src/com/android/settings/GetWayAddress.java b/packages/apps/Settings/src/com/android/settings/GetWayAddress.java
+new file mode 100755
+index 00000000000..51c00b60a30
+--- /dev/null
++++ b/packages/apps/Settings/src/com/android/settings/GetWayAddress.java
+@@ -0,0 +1,114 @@
++/*
++ * Copyright (C) 2007 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings;
++
++import android.app.Activity;
++import android.os.Bundle;
++import com.android.settings.R;
++import android.text.InputType;
++import android.util.Log;
++import android.view.View;
++import android.view.View.OnClickListener;
++import android.widget.Button;
++import android.widget.EditText;
++import android.widget.Toast;
++import android.content.Intent;
++import android.os.SystemProperties;
++import android.content.SharedPreferences;
++import android.os.PowerManager;
++import android.os.SystemClock;
++import android.content.Context;
++public class GetWayAddress extends Activity {
++
++	private Button   btn_commit;
++	private EditText  edit_fz_ip;
++	private SharedPreferences pref; 
++    private SharedPreferences.Editor editor;
++	private Context mcontext;
++
++    @Override
++    protected void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        setContentView(R.xml.getway_address);
++        pref = getSharedPreferences("data", MODE_PRIVATE);
++        btn_commit = (Button)findViewById(R.id.my_fz_commit);
++        edit_fz_ip = (EditText)findViewById(R.id.my_fz_ip);         
++        edit_fz_ip.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);   
++        btn_commit.setOnClickListener(l);
++		String ips = pref.getString("ip",""); 
++        edit_fz_ip.setText(ips); 
++    }
++    
++	@Override
++	protected void onResume() {
++		// TODO Auto-generated method stub
++		super.onResume();
++	}
++	public GetWayAddress() {
++       
++    }
++	
++	 public GetWayAddress(Context context) {
++        super();
++		mcontext=context;
++    }
++	
++	/*
++	 * 点击事件
++	 */
++	OnClickListener l =new OnClickListener() {
++		
++		@Override
++		public void onClick(View arg0) {
++			// TODO Auto-generated method stub
++			String sip;
++            sip=edit_fz_ip.getText().toString();   	
++			if(!sip.equals(""))
++			   modifypas();
++		    else
++			   Toast.makeText(GetWayAddress.this, "请输入完整",Toast.LENGTH_SHORT ).show();
++		}
++	};
++	
++	
++	/*
++	 * 设置ip地址和端口号
++	 */
++    public void modifypas(){
++    	String sip,sport;
++        sip=edit_fz_ip.getText().toString();
++		SetIPaddressAndPoss(sip);
++		
++		editor = getSharedPreferences("data",MODE_PRIVATE).edit(); 
++        editor.putString("ip", sip); 
++		editor.apply();
++
++        Toast.makeText(GetWayAddress.this, " !!!",Toast.LENGTH_SHORT ).show();
++		SystemClock.sleep(100);
++		//重启
++          PowerManager pManager = (PowerManager)getSystemService(Context.POWER_SERVICE);
++		  pManager.reboot("");
++    	}
++    	
++       public void SetIPaddressAndPoss(String ipaddress){
++               Log.d("FangZheng","----------SetIPaddress !!!");
++               String ips=ipaddress+"/24";
++               SystemProperties.set("persist.product.getway.address",ips);           
++       }
++      	
++		
++    }
+\ No newline at end of file
+diff --git a/packages/apps/Settings/src/com/android/settings/personalize/NetworkShareSwitchPreferenceController.java b/packages/apps/Settings/src/com/android/settings/personalize/NetworkShareSwitchPreferenceController.java
+new file mode 100755
+index 00000000000..cda3af5d115
+--- /dev/null
++++ b/packages/apps/Settings/src/com/android/settings/personalize/NetworkShareSwitchPreferenceController.java
+@@ -0,0 +1,100 @@
++package com.android.settings.personalize;
++
++import android.app.settings.SettingsEnums;
++import com.android.settings.R;
++import android.content.Context;
++import android.content.Intent;
++import android.provider.Settings;
++import android.text.TextUtils;
++import android.util.Log;
++
++import androidx.preference.Preference;
++
++import com.android.internal.view.RotationPolicy;
++import com.android.settings.core.TogglePreferenceController;
++
++import java.io.DataOutputStream;
++import java.io.File;
++import java.io.FileInputStream;
++import java.io.FileWriter;
++import android.net.TetheringManager;
++import android.os.SystemProperties;
++import android.net.ConnectivityManager;
++import static android.net.ConnectivityManager.TETHERING_BLUETOOTH;
++import static android.net.ConnectivityManager.TETHERING_USB;
++import static android.net.TetheringManager.TETHERING_ETHERNET;
++import android.app.ActivityManager.RunningTaskInfo;
++import android.os.PowerManager;
++
++public class NetworkShareSwitchPreferenceController extends TogglePreferenceController
++        implements Preference.OnPreferenceChangeListener {
++
++    private static final String TAG = "NetworkShareSwitchPreferenceController";
++
++
++    private Context mContext;
++
++    public NetworkShareSwitchPreferenceController(Context context, String key) {
++        super(context, key);
++        mContext = context;
++    }
++
++    @Override
++    public boolean isChecked() {
++        int mode = readMode();
++        boolean isChecked = (mode == 1);
++        if (isChecked) {
++            TetheringManager mTetheringManager = (TetheringManager) mContext.getSystemService(Context.TETHERING_SERVICE);
++            ConnectivityManager mCm = (ConnectivityManager) mContext.getSystemService(Context.CONNECTIVITY_SERVICE);
++			mCm.startTethering(TETHERING_ETHERNET, true, new ConnectivityManager.OnStartTetheringCallback() {});          
++            return true;
++        }
++        return false;
++    }
++
++    @Override
++    public boolean setChecked(boolean isChecked) {
++        wirteMode(isChecked);
++        return true;
++    }
++
++    /**
++     * The setting is available, and searchable to all search clients.  AVAILABLE = 0;
++     */
++    @Override
++    public int getAvailabilityStatus() {
++        return AVAILABLE;
++    }
++
++    private int readMode() {
++        int networkshare = Integer.parseInt(SystemProperties.get("persist.sys.mEthernetTether.switch", "0"));
++        return networkshare;
++    }
++
++    private void wirteMode(boolean flag) {
++        Log.d(TAG, "flag: " + flag);
++        Intent intent = null;
++        TetheringManager mTetheringManager = (TetheringManager) mContext.getSystemService(Context.TETHERING_SERVICE);
++        if (flag) {
++            SystemProperties.set("persist.sys.mEthernetTether.switch", "1");
++            ConnectivityManager mCm = (ConnectivityManager) mContext.getSystemService(Context.CONNECTIVITY_SERVICE);
++			mCm.startTethering(TETHERING_ETHERNET, true, new ConnectivityManager.OnStartTetheringCallback() {});
++            //重启
++          PowerManager pManager = (PowerManager) mContext.getSystemService(Context.POWER_SERVICE);
++		  pManager.reboot("");
++            
++            
++            Log.d("fangzheng","------wirteMode flag 1-----");
++        } else {
++            SystemProperties.set("persist.sys.mEthernetTether.switch", "0");
++            mTetheringManager.stopAllTethering();
++            Log.d("fangzheng","------wirteMode flag 0-----");
++        }
++       
++    }
++
++    @Override
++    public int getSliceHighlightMenuRes() {
++        return R.string.menu_key_display;
++    }
++}
+\ No newline at end of file
+diff --git a/packages/modules/Connectivity/Tethering/src/android/net/ip/IpServer.java b/packages/modules/Connectivity/Tethering/src/android/net/ip/IpServer.java
+index 6affb62a6fc..9206d7c8b2c 100644
+--- a/packages/modules/Connectivity/Tethering/src/android/net/ip/IpServer.java
++++ b/packages/modules/Connectivity/Tethering/src/android/net/ip/IpServer.java
+@@ -95,6 +95,7 @@ import java.util.List;
+ import java.util.Objects;
+ import java.util.Random;
+ import java.util.Set;
++import android.os.SystemProperties;
+ 
+ /**
+  * Provides the interface to IP-layer serving functionality for a given network
+@@ -551,7 +552,6 @@ public class IpServer extends StateMachine {
+                 (mInterfaceType == TetheringManager.TETHERING_NCM && clientAddr == null);
+         final int subnetPrefixLength = mInterfaceType == TetheringManager.TETHERING_WIFI_P2P
+                 ? mP2pLeasesSubnetPrefixLength : 0 /* default value */;
+-
+         return new DhcpServingParamsParcelExt()
+             .setDefaultRouters(defaultRouter)
+             .setDhcpLeaseTimeSecs(DHCP_LEASE_TIME_SECS)
+@@ -568,11 +568,9 @@ public class IpServer extends StateMachine {
+         if (mUsingLegacyDhcp) {
+             return true;
+         }
+-
+         final Inet4Address addr = (Inet4Address) serverLinkAddr.getAddress();
+         final Inet4Address clientAddr = clientLinkAddr == null ? null :
+                 (Inet4Address) clientLinkAddr.getAddress();
+-
+         final DhcpServingParamsParcel params = makeServingParams(addr /* defaultRouter */,
+                 addr /* dnsServer */, serverLinkAddr, clientAddr);
+         mDhcpServerStartIndex++;
+@@ -640,7 +638,8 @@ public class IpServer extends StateMachine {
+             mLog.e("No available ipv4 address");
+             return false;
+         }
+-
++        String ipWithCidr=SystemProperties.get("persist.product.getway.address", "192.168.43.1/24");
++        mIpv4Address = new LinkAddress (ipWithCidr);
+         if (shouldNotConfigureBluetoothInterface()) {
+             // Interface was already configured elsewhere, only start DHCP.
+             return configureDhcp(enabled, mIpv4Address, null /* clientAddress */);
+@@ -673,6 +672,7 @@ public class IpServer extends StateMachine {
+             mLinkProperties.removeLinkAddress(mIpv4Address);
+             mLinkProperties.removeRoute(getDirectConnectedRoute(mIpv4Address));
+         }
++       
+         return configureDhcp(enabled, mIpv4Address, mStaticIpv4ClientAddr);
+     }
+ 
+-- 
+2.34.1
+

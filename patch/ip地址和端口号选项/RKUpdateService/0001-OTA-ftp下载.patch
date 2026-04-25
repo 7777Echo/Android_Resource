@@ -1,0 +1,132 @@
+From 11c7b7e205aa604b654b26cc8fd708f79a6151dc Mon Sep 17 00:00:00 2001
+From: crmszslylkjyxgs_75579 <13077840501@163.com>
+Date: Fri, 24 Apr 2026 15:31:35 +0800
+Subject: [PATCH] =?UTF-8?q?OTA=E8=BF=9C=E7=A8=8B=E5=8D=87=E7=BA=A7?=
+ =?UTF-8?q?=E9=87=87=E7=94=A8ftp=E9=93=BE=E6=8E=A5=E4=B8=8B=E8=BD=BD?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .../service/OtaUpdateNotifyActivity.java      |  2 ++
+ .../service/PackageDownloadActivity.java      |  4 ++-
+ .../update/service/RKUpdateService.java       | 33 ++++++++++++++-----
+ 3 files changed, 30 insertions(+), 9 deletions(-)
+
+diff --git a/packages/apps/RKUpdateService/src/android/rockchip/update/service/OtaUpdateNotifyActivity.java b/packages/apps/RKUpdateService/src/android/rockchip/update/service/OtaUpdateNotifyActivity.java
+index 84ad5d278f0..450c83e8eea 100755
+--- a/packages/apps/RKUpdateService/src/android/rockchip/update/service/OtaUpdateNotifyActivity.java
++++ b/packages/apps/RKUpdateService/src/android/rockchip/update/service/OtaUpdateNotifyActivity.java
+@@ -87,6 +87,7 @@ public class OtaUpdateNotifyActivity extends Activity {
+ 		btn_ok.setOnClickListener(new View.OnClickListener() {
+ 			
+ 			public void onClick(View v) {
++                Log.d("fangzheng","btn_ok");
+ 				Intent intent = new Intent(mContext, PackageDownloadActivity.class);
+     			intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+     			intent.putExtra("uri", mRemoteURI);
+@@ -103,6 +104,7 @@ public class OtaUpdateNotifyActivity extends Activity {
+ 		btn_cancel.setOnClickListener(new View.OnClickListener() {
+ 			
+ 			public void onClick(View v) {
++                Log.d("fangzheng","btn_ok");
+ 				finish();
+ 			}
+ 		});
+diff --git a/packages/apps/RKUpdateService/src/android/rockchip/update/service/PackageDownloadActivity.java b/packages/apps/RKUpdateService/src/android/rockchip/update/service/PackageDownloadActivity.java
+index eaec1149352..a870b245bfe 100755
+--- a/packages/apps/RKUpdateService/src/android/rockchip/update/service/PackageDownloadActivity.java
++++ b/packages/apps/RKUpdateService/src/android/rockchip/update/service/PackageDownloadActivity.java
+@@ -107,6 +107,7 @@ public class PackageDownloadActivity extends Activity {
+ 		if (uriStr.startsWith("ftp://")) {
+ 			mDownloadProtocol = DOWNLOAD_PROTOCOL_FTP;
+ 			mFTPRequest = parseFtpUri(uriStr);
++            Log.d("fangzheng","uriStr:"+uriStr);
+ 		} else {
+ 			mDownloadProtocol = DOWNLOAD_PROTOCOL_HTTP;
+ 			try {
+@@ -230,9 +231,10 @@ public class PackageDownloadActivity extends Activity {
+ 			mHttpTask.setProgressHandler(mHttpDownloadHandler);
+ 			mHttpTask.start();
+ 		} else {
+-			mFtpTask = new FTPFileDownloadTask(mFTPRequest, RKUpdateService.FLASH_ROOT, mFileName);
++			mFtpTask = new FTPFileDownloadTask(mFTPRequest, "/storage/emulated/0", mFileName);
+ 			mFtpTask.setProgressHandler(mHttpDownloadHandler);
+ 			mFtpTask.start();
++            Log.d("fangzheng","FTPFileDownloadTask--->start()");
+ 		}
+ 		mBtnControl.setText(getString(R.string.starting));
+ 		mBtnControl.setClickable(false);
+diff --git a/packages/apps/RKUpdateService/src/android/rockchip/update/service/RKUpdateService.java b/packages/apps/RKUpdateService/src/android/rockchip/update/service/RKUpdateService.java
+index 82edb7dad3d..6c0fc2c6693 100755
+--- a/packages/apps/RKUpdateService/src/android/rockchip/update/service/RKUpdateService.java
++++ b/packages/apps/RKUpdateService/src/android/rockchip/update/service/RKUpdateService.java
+@@ -416,13 +416,16 @@ public class RKUpdateService extends Service {
+ 							boolean result;
+ 
+ 							if (i == 0) {
+-								mUseBackupHost = false;
++								mUseBackupHost = false;       
++                                if(getRemoteUri().startsWith("ftp://")){
++                                    mRemoteURI=null;
++                                }
+ 								result = requestRemoteServerForUpdate(mRemoteURI);
+ 							} else {
+ 								mUseBackupHost = true;
+ 								result = requestRemoteServerForUpdate(mRemoteURIBackup);
+ 							}
+-
++                              result=true;
+ 							if (result) {
+ 								LOG("find a remote update package, now start PackageDownloadActivity...");
+ 								startNotifyActivity();
+@@ -641,9 +644,7 @@ public class RKUpdateService extends Service {
+ 	 * ota update
+ 	 ***********************************************************************************************************************/
+ 	public static String getRemoteUri() {
+-		return "http://" + getRemoteHost() + "/OtaUpdater/android?product=" + getOtaProductName() + "&version="
+-				+ getSystemVersion() + "&sn=" + getProductSN() + "&country=" + getCountry() + "&language="
+-				+ getLanguage();
++		return "ftp://grace:Inim270226@188.213.171.129/update.zip";
+ 	}
+ 
+ 	public static String getRemoteUriBackup() {
+@@ -694,16 +695,32 @@ public class RKUpdateService extends Service {
+ 	private void startNotifyActivity() {
+ 		Intent intent = new Intent(mContext, OtaUpdateNotifyActivity.class);
+ 		intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+-		intent.putExtra("uri", mTargetURI);
++		intent.putExtra("uri", getRemoteUri());
+ 		intent.putExtra("OtaPackageLength", mOtaPackageLength);
+-		intent.putExtra("OtaPackageName", mOtaPackageName);
++		intent.putExtra("OtaPackageName", getOtaProductName());
+ 		intent.putExtra("OtaPackageVersion", mOtaPackageVersion);
+-		intent.putExtra("SystemVersion", mSystemVersion);
++		intent.putExtra("SystemVersion", getSystemVersion());
+ 		intent.putExtra("description", mDescription);
+ 		mContext.startActivity(intent);
+ 		mWorkHandleLocked = true;
++        Log.d("fangzheng","startNotifyActivity");
+ 	}
+ 
++    private void startIntentJson() {
++		Intent intent = new Intent(mContext, OtaUpdateNotifyActivity.class);
++		intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
++		intent.putExtra("uri","ftp://grace:Inim270226@188.213.171.129/update.json");
++		intent.putExtra("OtaPackageLength", mOtaPackageLength);
++		intent.putExtra("OtaPackageName", getOtaProductName());
++		intent.putExtra("OtaPackageVersion", mOtaPackageVersion);
++		intent.putExtra("SystemVersion", getSystemVersion());
++		intent.putExtra("description", mDescription);
++		mContext.startActivity(intent);
++		mWorkHandleLocked = true;
++        Log.d("fangzheng","startNotifyActivity");
++	}
++
++
+ 	private void myMakeToast(CharSequence msg) {
+ 		if (mIsOtaCheckByHand) {
+ 			makeToast(msg);
+-- 
+2.34.1
+
