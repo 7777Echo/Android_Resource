@@ -1,0 +1,29 @@
+From c26759045754635af56aa09f966a023c172ce393 Mon Sep 17 00:00:00 2001
+From: crmszslylkjyxgs_75579 <13077840501@163.com>
+Date: Fri, 24 Apr 2026 15:23:33 +0800
+Subject: [PATCH] =?UTF-8?q?=E6=97=8B=E8=BD=AC=E5=B1=8F=E5=B9=95=E6=96=B9?=
+ =?UTF-8?q?=E5=90=9190=E5=BA=A6?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ device/rockchip/rk3576/BoardConfig.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/device/rockchip/rk3576/BoardConfig.mk b/device/rockchip/rk3576/BoardConfig.mk
+index 1d80b19917f..d1a68f0e32a 100644
+--- a/device/rockchip/rk3576/BoardConfig.mk
++++ b/device/rockchip/rk3576/BoardConfig.mk
+@@ -40,7 +40,7 @@ PRODUCT_BOOT_DEVICE := 2a2d0000.ufs,2a330000.mmc,97800000.vdc
+ PRODUCT_SDMMC_DEVICE := 2a310000.mmc
+ 
+ #RK3576S 08M:270 08P:0
+-SF_PRIMARY_DISPLAY_ORIENTATION := 0 
++SF_PRIMARY_DISPLAY_ORIENTATION := 90 
+ 
+ # Disable emulator for "make dist" until there is a 64-bit qemu kernel
+ BUILD_EMULATOR := false
+-- 
+2.34.1
+
