@@ -1,19 +1,19 @@
 #include <jni.h>
 #include <string>
 #include <android/log.h>
- 
+
 #define TAG    "jasonwan" // 这个是自定义的LOG的标识
 #define LOGD(...)  __android_log_print(ANDROID_LOG_DEBUG,TAG,__VA_ARGS__) // 定义LOGD类型
- 
+
 /**
  * 尽管java中的jniTest()方法没有参数，但cpp中仍然有两个参数，
  * 参数一：JNIEnv* env表示指向可用JNI函数表的接口指针，所有跟jni相关的操作都需要通过env来完成
  * 参数二：jobject是调用该方法的java对象，这里是MainActivity调用的，所以thiz代表MainActivity
  * 方法名：Java_包名_类名_方法名
  */
-extern "C"
-JNIEXPORT void JNICALL
-Java_com_jason_jni_MainActivity_jniTest(JNIEnv *env, jobject thiz) {
+ extern "C"
+ JNIEXPORT void JNICALL
+ Java_com_jason_jni_MainActivity_jniTest(JNIEnv *env, jobject thiz) {
     //获取MainActivity的class对象
     jclass clazz = env->GetObjectClass(thiz);
     //获取MainActivity中num变量id
@@ -64,4 +64,4 @@ Java_com_jason_jni_MainActivity_jniTest(JNIEnv *env, jobject thiz) {
     env->ReleaseCharArrayElements(charArray, env->GetCharArrayElements(charArray, JNI_FALSE), 0);
     free(pArray);
     pArray = NULL;
-}
+ }
