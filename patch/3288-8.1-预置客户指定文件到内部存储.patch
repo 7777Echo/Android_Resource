@@ -72,7 +72,7 @@ index 2dfe8b8..8fbfdb4 100644
 +                               SystemProperties.set("persist.sys.copyfile.enable","1");
 +                               exusecmd("mount -o rw,remount /system");
 +                               exusecmd("chmod 777 /system/etc/");
-+                               String cpfile = "cp \t"+"/system/etc/Default_2020-12-10-13-48-35.shed"+"\t /mnt/sdcard/Default_2020-12-10-13-48-35.shed";
++                               String cpfile = "cp /system/etc/Default_2020-12-10-13-48-35.shed /mnt/sdcard/Default_2020-12-10-13-48-35.shed";
 +                               exusecmd(cpfile);
 +                       }else{
 +                               Log.d("SVVV","--------is not first boot not to copy file");
