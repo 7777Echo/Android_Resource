@@ -1,0 +1,162 @@
+From e5f825a19c68eb0d7bcdac84d643805f2c41d62b Mon Sep 17 00:00:00 2001
+From: liu <liu@ycx.com>
+Date: Sat, 25 Apr 2026 09:32:45 +0800
+Subject: [PATCH] =?UTF-8?q?=E6=96=B0=E5=A2=9E=E4=BF=AE=E6=94=B9dpi?=
+ =?UTF-8?q?=E9=80=89=E9=A1=B9?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .../Settings/res/xml/display_settings.xml     |  8 ++
+ .../com/android/settings/DisplaySettings.java |  3 +-
+ .../display/DpiPreferenceController.java      | 96 +++++++++++++++++++
+ 3 files changed, 106 insertions(+), 1 deletion(-)
+ create mode 100755 packages/apps/Settings/src/com/android/settings/display/DpiPreferenceController.java
+
+diff --git a/packages/apps/Settings/res/xml/display_settings.xml b/packages/apps/Settings/res/xml/display_settings.xml
+index 2914333947..7a401b9462 100755
+--- a/packages/apps/Settings/res/xml/display_settings.xml
++++ b/packages/apps/Settings/res/xml/display_settings.xml
+@@ -83,6 +83,14 @@
+         android:fragment="com.android.settings.display.AdaptiveSleepSettings"
+         settings:controller="com.android.settings.display.AdaptiveSleepPreferenceController" />
+ 
++    <EditTextPreference
++        android:key="dpi_settings"
++        android:title="DPI 屏幕密度"
++        android:summary="获取/修改系统DPI"
++        android:inputType="number"
++        settings:controller="com.android.settings.display.DpiPreferenceController"/>
++    
++
+     <SwitchPreference
+         android:key="hide_navigation"
+         android:title="@string/hide_navigation" />
+diff --git a/packages/apps/Settings/src/com/android/settings/DisplaySettings.java b/packages/apps/Settings/src/com/android/settings/DisplaySettings.java
+index d945ca54f0..e468db2c3e 100755
+--- a/packages/apps/Settings/src/com/android/settings/DisplaySettings.java
++++ b/packages/apps/Settings/src/com/android/settings/DisplaySettings.java
+@@ -43,7 +43,7 @@ import com.android.settings.display.PortWorldScreenSaverPreferenceController;//a
+ 
+ import java.util.ArrayList;
+ import java.util.List;
+-
++import com.android.settings.deviceinfo.DpiPreferenceController;
+ @SearchIndexable(forTarget = SearchIndexable.ALL & ~SearchIndexable.ARC)
+ public class DisplaySettings extends DashboardFragment {
+     private static final String TAG = "DisplaySettings";
+@@ -100,6 +100,7 @@ public class DisplaySettings extends DashboardFragment {
+         controllers.add(new HideNavigationPreferenceController(context));//add copy rk3566_android11_sdk_bak 20240505
+         controllers.add(new SwipeHideNavButtonPreferenceController(context));////add tangweiwen 20240508
+         controllers.add(new PortWorldScreenSaverPreferenceController(context,KET_PORTWORLD_SCREEN));//add fake sleep mode tangweiwen 20240829
++        controllers.add(new DpiPreferenceController(context,"dpi_setting"));
+         return controllers;
+     }
+ 
+diff --git a/packages/apps/Settings/src/com/android/settings/display/DpiPreferenceController.java b/packages/apps/Settings/src/com/android/settings/display/DpiPreferenceController.java
+new file mode 100755
+index 0000000000..ec83425ca0
+--- /dev/null
++++ b/packages/apps/Settings/src/com/android/settings/display/DpiPreferenceController.java
+@@ -0,0 +1,96 @@
++package com.android.settings.deviceinfo;
++
++import android.content.Context;
++import androidx.preference.EditTextPreference;
++import androidx.preference.Preference;
++import com.android.settings.core.BasePreferenceController;
++import android.widget.Toast;
++
++import java.io.BufferedReader;
++import java.io.IOException;
++import java.io.InputStreamReader;
++
++public class DpiPreferenceController extends BasePreferenceController {
++
++    public DpiPreferenceController(Context context, String key) {
++        super(context, key);
++    }
++
++    @Override
++    public int getAvailabilityStatus() {
++        return AVAILABLE;
++    }
++
++    @Override
++    public void updateState(Preference preference) {
++        super.updateState(preference);
++        if (preference != null) {
++            preference.setSummary("当前DPI: " + getCurrentDpi());
++        }
++    }
++
++    // 核心：重写这个方法，系统自动处理监听，不会空指针
++    @Override
++    public boolean handlePreferenceTreeClick(Preference preference) {
++        if (preference instanceof EditTextPreference) {
++            EditTextPreference editPref = (EditTextPreference) preference;
++            editPref.setOnPreferenceChangeListener((pref, newValue) -> {
++                try {
++                    int dpi = Integer.parseInt(newValue.toString());
++                    setDpi(dpi);
++                    pref.setSummary("当前DPI: " + dpi);
++                    Toast.makeText(mContext, "DPI 修改成功: " + dpi, Toast.LENGTH_SHORT).show();
++                    return true;
++                } catch (Exception e) {
++                    Toast.makeText(mContext, "输入无效", Toast.LENGTH_SHORT).show();
++                    return false;
++                }
++            });
++        }
++        return super.handlePreferenceTreeClick(preference);
++    }
++
++    private void setDpi(int dpi) {
++        new Thread(() -> {
++            try {
++                Runtime.getRuntime().exec("wm density " + dpi).waitFor();
++            } catch (IOException | InterruptedException e) {
++                e.printStackTrace();
++            }
++        }).start();
++    }
++
++   private String getCurrentDpi() {
++    Process p = null;
++    BufferedReader br = null;
++    try {
++        p = Runtime.getRuntime().exec("wm density");
++        br = new BufferedReader(new InputStreamReader(p.getInputStream()));
++        String line;
++        while ((line = br.readLine()) != null) {
++            // 找到Override那一行
++            if (line.contains("Override density:")) {
++                String[] split = line.split(":");
++                return split[1].trim();
++            }
++        }
++        // 如果没有Override，就返回Physical
++        while ((line = br.readLine()) != null) {
++            if (line.contains("Physical density:")) {
++                String[] split = line.split(":");
++                return split[1].trim();
++            }
++        }
++    } catch (Exception e) {
++        e.printStackTrace();
++    } finally {
++        try {
++            if (br != null) br.close();
++            if (p != null) p.destroy();
++        } catch (IOException e) {
++            e.printStackTrace();
++        }
++    }
++    return "未知";
++}
++}
+\ No newline at end of file
+-- 
+2.34.1
+
