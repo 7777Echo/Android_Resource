@@ -53,5 +53,5 @@ git pull等于git fetch + git merge
 
  git remote -v 得到的信息就是clone代码需要的url
 
-
+git commit --amend --no-edit 追加后不做修改
 
