@@ -55,3 +55,4 @@ git pull等于git fetch + git merge
 
 git commit --amend --no-edit 追加后不做修改
 
+git log | grep "xxxx" -B 5       查看对应的log以及显示log信息5行
