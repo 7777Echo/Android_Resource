@@ -1,0 +1,38 @@
+From 6c3f83a71c1e37b4ffa9e18d2e630467646f404a Mon Sep 17 00:00:00 2001
+From: crmszslylkjyxgs_75579 <13077840501@163.com>
+Date: Mon, 11 May 2026 15:23:34 +0800
+Subject: [PATCH] =?UTF-8?q?=E6=9F=8F=E6=9E=97=E6=97=B6=E5=8C=BA/=E9=BB=98?=
+ =?UTF-8?q?=E8=AE=A4=E9=9D=99=E9=9F=B3/=E5=BC=80=E5=90=AF=E4=BB=A5?=
+ =?UTF-8?q?=E5=A4=AA=E7=BD=91=E5=BC=80=E5=85=B3?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ device/rockchip/rk3576/device.mk | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/device/rockchip/rk3576/device.mk b/device/rockchip/rk3576/device.mk
+index 365bf731d6a..c90efc13a28 100755
+--- a/device/rockchip/rk3576/device.mk
++++ b/device/rockchip/rk3576/device.mk
+@@ -94,7 +94,17 @@ PRODUCT_PROPERTY_OVERRIDES += \
+                 ro.build.shutdown_timeout=6 \
+                 persist.enable_task_snapshots=false \
+                 ro.lockscreen.disable.default=true \
+-                ro.vendor.frameratelock=true
++                ro.vendor.frameratelock=true \
++                ro.config.vc_call_vol_steps=20 \
++                ro.config.vc_call_vol_default=0 \
++                ro.config.media_vol_steps=20 \
++                ro.config.media_vol_default=0 \
++                ro.config.alarm_vol_steps=20 \
++                ro.config.alarm_vol_default=0 \
++                ro.config.system_vol_steps=20 \
++                ro.config.system_vol_default=0             
+ # launcher3 hide app's icon
+ PRODUCT_COPY_FILES += \
+     device/rockchip/common/black_white_files/launcher_hide_app_black.conf:/system/etc/launcher_hide_app_black.conf
+-- 
+2.34.1
+

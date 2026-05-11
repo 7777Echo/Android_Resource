@@ -1,0 +1,228 @@
+From 9f9af350959edfa2581595733a7b6ff0826f619f Mon Sep 17 00:00:00 2001
+From: crmszslylkjyxgs_75579 <13077840501@163.com>
+Date: Mon, 11 May 2026 15:38:12 +0800
+Subject: [PATCH] =?UTF-8?q?=E4=B8=AA=E6=80=A7=E5=8C=96=E8=AE=BE=E7=BD=AE?=
+ =?UTF-8?q?=E6=96=B0=E5=A2=9Eping=E7=BD=91=E7=BB=9C=E5=8A=9F=E8=83=BD?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .../Settings/res/values-zh-rCN/strings.xml    |  3 +
+ packages/apps/Settings/res/values/strings.xml |  3 +
+ .../res/xml/persionailze_settings.xml         |  9 +++
+ .../PingNetworkPreferenceController.java      | 68 ++++++++++++++++
+ .../settings/personalize/PingUtils.java       | 80 +++++++++++++++++++
+ 5 files changed, 163 insertions(+)
+ create mode 100755 packages/apps/Settings/src/com/android/settings/personalize/PingNetworkPreferenceController.java
+ create mode 100755 packages/apps/Settings/src/com/android/settings/personalize/PingUtils.java
+
+diff --git a/packages/apps/Settings/res/values-zh-rCN/strings.xml b/packages/apps/Settings/res/values-zh-rCN/strings.xml
+index b5d6d632978..45bb76c0b60 100644
+--- a/packages/apps/Settings/res/values-zh-rCN/strings.xml
++++ b/packages/apps/Settings/res/values-zh-rCN/strings.xml
+@@ -4875,4 +4875,7 @@
+     <string name="self_start_app_title">开机自启应用</string>
+     <string name="self_start_app_summary">选择一个开机自启动的app</string>
+ 	<string name="human_sensor_title">人体感应</string>
++    <string name="Success">成功</string>
++    <string name="Packet_loss_rate">丢包率</string>
++    <string name="Average_latency">平均延迟</string>
+ </resources>
+diff --git a/packages/apps/Settings/res/values/strings.xml b/packages/apps/Settings/res/values/strings.xml
+index c1b948d5180..15ff7499e53 100644
+--- a/packages/apps/Settings/res/values/strings.xml
++++ b/packages/apps/Settings/res/values/strings.xml
+@@ -12451,4 +12451,7 @@
+     <string name="self_start_app_summary">Select an app that starts automatically upon startup</string>
+ 	<!--about human sensor-->
+ 	<string name="human_sensor_title">Human body sensing</string>
++    <string name="Success">Success</string>
++    <string name="Packet_loss_rate">Packet loss rate</string>
++    <string name="Average_latency">Average latency</string>
+ </resources>
+diff --git a/packages/apps/Settings/res/xml/persionailze_settings.xml b/packages/apps/Settings/res/xml/persionailze_settings.xml
+index 706f6142ff8..26c48d46300 100755
+--- a/packages/apps/Settings/res/xml/persionailze_settings.xml
++++ b/packages/apps/Settings/res/xml/persionailze_settings.xml
+@@ -78,6 +78,15 @@
+         android:title="@string/timed_restart_title_parent"
+         android:fragment="com.android.settings.personalize.timedrestart.TimedRestartSettings"/>
+ 
++    <EditTextPreference
++        android:key="ping_network"          
++        android:title="Ping NetWork"                  
++        android:summary="Check network connectivity"      
++        android:dialogTitle="Ping NetWork"  
++        android:defaultValue="www.baidu.com" 
++        settings:controller="com.android.settings.personalize.PingNetworkPreferenceController" /> 
++
++
+     <!--<SwitchPreference
+         android:key="auto_copy_switch"
+         android:title="@string/auto_copy_boot_animation_title"
+diff --git a/packages/apps/Settings/src/com/android/settings/personalize/PingNetworkPreferenceController.java b/packages/apps/Settings/src/com/android/settings/personalize/PingNetworkPreferenceController.java
+new file mode 100755
+index 00000000000..5805715cb8f
+--- /dev/null
++++ b/packages/apps/Settings/src/com/android/settings/personalize/PingNetworkPreferenceController.java
+@@ -0,0 +1,68 @@
++package com.android.settings.personalize;
++
++import android.content.Context;
++import androidx.preference.EditTextPreference;
++import androidx.preference.Preference;
++import com.android.settings.core.BasePreferenceController;
++import android.widget.Toast;
++import android.util.Log;
++import java.io.BufferedReader;
++import java.io.IOException;
++import java.io.InputStreamReader;
++import com.android.settings.R;
++
++public class PingNetworkPreferenceController extends BasePreferenceController {
++
++    private String pingisSuccess="UnKown";
++    private String pinglossRate="UnKown";
++    private String pingdelayTime="UnKown";
++     private Context mContext;
++     
++    public PingNetworkPreferenceController(Context context, String key) {
++        super(context, key);
++        mContext=context;
++    }
++
++    @Override
++    public int getAvailabilityStatus() {
++        return AVAILABLE;
++    }
++
++    @Override
++    public void updateState(Preference preference) {
++        super.updateState(preference);
++        if (preference != null) {
++            if(pingisSuccess.equals("Success")){
++                preference.setSummary("current ping "+pingisSuccess+" "+pinglossRate+" "+pingdelayTime);
++            }else{
++                preference.setSummary("current ping "+pingisSuccess);
++            }
++           
++        }
++    }
++
++    @Override
++    public boolean handlePreferenceTreeClick(Preference preference) {
++        if (preference instanceof EditTextPreference) {
++            EditTextPreference editPref = (EditTextPreference) preference;
++            editPref.setOnPreferenceChangeListener((pref, newValue) -> {                                            
++            
++            Log.d("fangzheng","newValue="+newValue.toString());
++            PingUtils.PingResult result = PingUtils.ping(newValue.toString(), 4, 2000);
++                if (result.isSuccess) {
++                     pingisSuccess="Success";
++                     pinglossRate=mContext.getString(R.string.Packet_loss_rate)+result.lossRate+" %";
++                     pingdelayTime=mContext.getString(R.string.Average_latency)+result.delay+" ms";
++                     preference.setSummary("current ping "+pingisSuccess+" "+pinglossRate+" "+pingdelayTime);
++                } else {
++                    pingisSuccess="Failure";
++                    preference.setSummary("current ping "+pingisSuccess);
++                }           
++           
++            return true;
++            });
++        }
++        return super.handlePreferenceTreeClick(preference);
++    }
++
++}
+\ No newline at end of file
+diff --git a/packages/apps/Settings/src/com/android/settings/personalize/PingUtils.java b/packages/apps/Settings/src/com/android/settings/personalize/PingUtils.java
+new file mode 100755
+index 00000000000..f9f614c5302
+--- /dev/null
++++ b/packages/apps/Settings/src/com/android/settings/personalize/PingUtils.java
+@@ -0,0 +1,80 @@
++package com.android.settings.personalize;
++
++import java.io.BufferedReader;
++import java.io.IOException;
++import java.io.InputStreamReader;
++import android.util.Log;
++
++public class PingUtils {
++    public static PingResult ping(String address, int count, int timeout) {
++        PingResult result = new PingResult();
++        result.isSuccess = false;
++        result.lossRate = 100;
++        result.resultStr = "开始检测...";
++
++        try {
++            String cmd = "/system/bin/ping -c " + count + " -W " + (timeout / 1000) + " " + address;
++            Process process = Runtime.getRuntime().exec(cmd);
++
++            // 读取输出
++            BufferedReader successReader = new BufferedReader(new InputStreamReader(process.getInputStream()));
++            BufferedReader errorReader = new BufferedReader(new InputStreamReader(process.getErrorStream()));
++
++            StringBuilder sb = new StringBuilder();
++            String line;
++            while ((line = successReader.readLine()) != null) sb.append(line).append("\n");
++            while ((line = errorReader.readLine()) != null) sb.append(line).append("\n");
++
++            successReader.close();
++            errorReader.close();
++            process.waitFor();
++            process.destroy();
++
++            String output = sb.toString();
++            result.resultStr = output;
++
++            // ---------------------
++            // 解析丢包率（安全版）
++            // ---------------------
++            if (output.contains("% packet loss")) {
++                String[] lines = output.split("\n");
++                for (String l : lines) {
++                    if (l.contains("%")) {
++                        String[] parts = l.split("%");
++                        String[] numParts = parts[0].split(" ");
++                        String lossStr = numParts[numParts.length - 1].trim();
++                        result.lossRate = Float.parseFloat(lossStr);
++                        break;
++                    }
++                }
++            }
++
++            // ---------------------
++            // 解析延迟（安全版，不会出现 max 错误）
++            // ---------------------
++            if (output.contains("avg")) {
++                String[] lines = output.split("\n");
++                for (String l : lines) {
++                    if (l.contains("avg")) {
++                        String[] nums = l.split(" = ")[1].split("/");
++                        result.delay = nums[2]; // 直接拿 avg，不会解析错误
++                        break;
++                    }
++                }
++            }
++
++            result.isSuccess = result.lossRate < 100;
++
++        } catch (Exception e) {
++            result.resultStr = "异常：" + e.getMessage();
++        }
++        return result;
++    }
++
++    public static class PingResult {
++        public boolean isSuccess;
++        public float lossRate;
++        public String delay = "0"; // 用 String 避免解析失败崩溃
++        public String resultStr;
++    }
++}
+\ No newline at end of file
+-- 
+2.34.1
+

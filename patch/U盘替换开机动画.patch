@@ -1,0 +1,392 @@
+From f113607406498e34cb61c8a79242a449419dcbbd Mon Sep 17 00:00:00 2001
+From: crmszslylkjyxgs_75579 <13077840501@163.com>
+Date: Wed, 6 May 2026 17:53:00 +0800
+Subject: [PATCH] =?UTF-8?q?U=E7=9B=98=E6=9B=BF=E6=8D=A2=E5=BC=80=E6=9C=BA?=
+ =?UTF-8?q?=E5=8A=A8=E7=94=BB?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .../common/bootshutdown/bootshutdown.mk       |   4 +-
+ device/rockchip/common/media/seat.zip         | Bin 0 -> 21968004 bytes
+ device/rockchip/rk3576/device.mk              |   6 +
+ .../base/cmds/bootanimation/BootAnimation.cpp |   2 +-
+ .../src/com/android/launcher3/Launcher.java   | 145 +++++++++++++++++-
+ .../Settings/res/values-zh-rCN/strings.xml    |   7 +
+ packages/apps/Settings/res/values/strings.xml |   6 +
+ .../Settings/res/xml/display_settings.xml     |  13 ++
+ .../AutoCopySwitchPreferenceController.java   |  89 +++++++++++
+ 9 files changed, 268 insertions(+), 4 deletions(-)
+ create mode 100755 device/rockchip/common/media/seat.zip
+ create mode 100755 packages/apps/Settings/src/com/android/settings/display/AutoCopySwitchPreferenceController.java
+
+diff --git a/device/rockchip/common/bootshutdown/bootshutdown.mk b/device/rockchip/common/bootshutdown/bootshutdown.mk
+index fd2383126a1..0051b9870cb 100755
+--- a/device/rockchip/common/bootshutdown/bootshutdown.mk
++++ b/device/rockchip/common/bootshutdown/bootshutdown.mk
+@@ -4,8 +4,8 @@ HAVE_BOOT_ANIMATION := $(shell test -f $(CUR_PATH)/bootanimation.zip && echo yes
+ HAVE_SHUTDOWN_ANIMATION := $(shell test -f $(CUR_PATH)/shutdownanimation.zip && echo yes)
+ 
+ ifeq ($(HAVE_BOOT_ANIMATION), yes)
+-PRODUCT_COPY_FILES += $(CUR_PATH)/bootanimation.zip:$(TARGET_COPY_OUT_SYSTEM)/media/bootanimation.zip
++PRODUCT_COPY_FILES += $(CUR_PATH)/bootanimation.zip:$(TARGET_COPY_OUT_ODM)/media/bootanimation.zip
+ endif
+ ifeq ($(HAVE_SHUTDOWN_ANIMATION), yes)
+-PRODUCT_COPY_FILES += $(CUR_PATH)/shutdownanimation.zip:$(TARGET_COPY_OUT_SYSTEM)/media/shutdownanimation.zip
++PRODUCT_COPY_FILES += $(CUR_PATH)/shutdownanimation.zip:$(TARGET_COPY_OUT_ODM)/media/shutdownanimation.zip
+ endif
+diff --git a/device/rockchip/rk3576/device.mk b/device/rockchip/rk3576/device.mk
+index aaa6738ded3..2d20435b8a0 100755
+--- a/device/rockchip/rk3576/device.mk
++++ b/device/rockchip/rk3576/device.mk
+@@ -98,6 +98,12 @@ PRODUCT_PROPERTY_OVERRIDES += \
+ PRODUCT_COPY_FILES += \
+     device/rockchip/common/black_white_files/launcher_hide_app_black.conf:/system/etc/launcher_hide_app_black.conf
+ 
++
++# Pre set placeholder file for customer's bootanimation.zip
++PRODUCT_COPY_FILES += \
++    device/rockchip/common/media/seat.zip:$(TARGET_COPY_OUT_ODM)/media/seat.zip
++
++
+ ## deletes unnecessary APKs
+ PRODUCT_REMOVE_PACKAGES += \
+     Contacts \
+diff --git a/frameworks/base/cmds/bootanimation/BootAnimation.cpp b/frameworks/base/cmds/bootanimation/BootAnimation.cpp
+index 0400fdc5daa..71cface411e 100644
+--- a/frameworks/base/cmds/bootanimation/BootAnimation.cpp
++++ b/frameworks/base/cmds/bootanimation/BootAnimation.cpp
+@@ -69,7 +69,7 @@ namespace android {
+ 
+ using ui::DisplayMode;
+ 
+-static const char OEM_BOOTANIMATION_FILE[] = "/oem/media/bootanimation.zip";
++static const char OEM_BOOTANIMATION_FILE[] = "/data/local/bootanimation.zip";
+ static const char PRODUCT_BOOTANIMATION_DARK_FILE[] = "/product/media/bootanimation-dark.zip";
+ static const char PRODUCT_BOOTANIMATION_FILE[] = "/product/media/bootanimation.zip";
+ static const char SYSTEM_BOOTANIMATION_FILE[] = "/system/media/bootanimation.zip";
+diff --git a/packages/apps/Launcher3/src/com/android/launcher3/Launcher.java b/packages/apps/Launcher3/src/com/android/launcher3/Launcher.java
+index 038967c98fa..4b5ee4f2cf2 100644
+--- a/packages/apps/Launcher3/src/com/android/launcher3/Launcher.java
++++ b/packages/apps/Launcher3/src/com/android/launcher3/Launcher.java
+@@ -88,9 +88,11 @@ import android.app.PendingIntent;
+ import android.appwidget.AppWidgetHostView;
+ import android.appwidget.AppWidgetManager;
+ import android.content.ActivityNotFoundException;
++import android.content.BroadcastReceiver;
+ import android.content.ComponentCallbacks2;
+ import android.content.Context;
+ import android.content.Intent;
++import android.content.IntentFilter;
+ import android.content.IntentSender;
+ import android.content.SharedPreferences;
+ import android.content.res.Configuration;
+@@ -105,6 +107,7 @@ import android.os.StrictMode;
+ import android.os.SystemClock;
+ import android.os.Trace;
+ import android.os.UserHandle;
++import android.os.SystemProperties;
+ import android.text.TextUtils;
+ import android.text.method.TextKeyListener;
+ import android.util.AttributeSet;
+@@ -240,7 +243,10 @@ import com.android.systemui.plugins.shared.LauncherExterns;
+ import com.android.systemui.plugins.shared.LauncherOverlayManager;
+ import com.android.systemui.plugins.shared.LauncherOverlayManager.LauncherOverlay;
+ 
++import java.io.DataOutputStream;
++import java.io.File;
+ import java.io.FileDescriptor;
++import java.io.IOException;
+ import java.io.PrintWriter;
+ import java.util.ArrayList;
+ import java.util.Collection;
+@@ -578,17 +584,154 @@ public class Launcher extends StatefulActivity<LauncherState>
+         mOverlayManager = getDefaultOverlay();
+         PluginManagerWrapper.INSTANCE.get(this).addPluginListener(this,
+                 LauncherOverlayPlugin.class, false /* allowedMultiple */);
+-
++        
++        //unregisterReceiver(mBootAnimationReceiver);//add Automatically replace customer's bootanimation.zip tangweiwen 20240824
++ 
++        
+         mRotationHelper.initialize();
+         TraceHelper.INSTANCE.endSection();
+ 
+         if (Utilities.ATLEAST_R) {
+             getWindow().setSoftInputMode(LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+         }
++        //add Automatically replace customer's bootanimation.zip tangweiwen 20240824 start
++        IntentFilter intentFilter = new IntentFilter();
++        intentFilter.addAction(Intent.ACTION_MEDIA_MOUNTED);
++        intentFilter.addDataScheme("file");
++        registerReceiver(mBootAnimationReceiver,intentFilter);
++        Log.d("fangzheng","---registerReceiver---");
++        //add Automatically replace customer's bootanimation.zip tangweiwen 20240824 end
+         setTitle(R.string.home_screen);
+         mStartupLatencyLogger.logEnd(LAUNCHER_LATENCY_STARTUP_ACTIVITY_ON_CREATE);
+     }
+ 
++        //add Automatically replace customer's bootanimation.zip tangweiwen 20240824 start
++    private int usb_count = 0;
++
++    BroadcastReceiver mBootAnimationReceiver = new BroadcastReceiver() {
++        @Override
++        public void onReceive(Context context, Intent intent) {
++            if (intent.getAction().equals(Intent.ACTION_MEDIA_MOUNTED)) {
++                String path = intent.getData().getPath() + "/bootanimation.zip";
++                Log.d("fangzheng","path="+path);
++                // reboot after sd card mounted -> /storage/emulated/0/bootanimation.zip
++                int copy_switch = SystemProperties.getInt("persist.sys.copy.bootanimation", 0);
++                if (path.contains("emulated/0") || copy_switch == 0) return;
++                Log.d("fangzheng", "usb_count: " + usb_count);
++                if (usb_count == 0) {
++                    usb_count++;
++                    //Log.d("PORTWORLD", "bootanimation path: " + path);
++                    File file = new File(path);
++                    if (file.exists()) {
++                        long file_size = file.length();
++                        long file_mb = file_size / 1048576;
++                        Log.d("fangzheng", "file_mb size of = " + file_mb + "MB");
++                        if (file_mb <= 100) {
++                            //execRootCmd(path);
++                            exusecmd("mount -o remount,rw,umountbusy /data/local");
++                            exusecmd("mount -o rw,remount /");
++                            exusecmd("setenforce 0");
++                            exusecmd("mount -o rw,remount /data/");                          
++                            exusecmd("mount -o rw,remount /sdcard");
++                            exusecmd("mount -o rw,remount "+path);                        
++                            exusecmd("chmod 777 /sdcard/bootanimation.zip");
++                            String cpfile = "cp "+path+" /data/local/";
++                            exusecmd(cpfile);
++                            exusecmd("chmod 777 /data/local/bootanimation.zip");
++                            Log.d("fangzheng", "---2222---");
++                            SystemClock.sleep(5000);
++                            exusecmd("reboot");
++                        }
++                    }
++                }
++            }
++        }
++    };
++
++
++
++     	public static boolean exusecmd(String command) {
++        Process process = null;
++        DataOutputStream os = null;
++        try {
++                process = Runtime.getRuntime().exec("su");
++                os = new DataOutputStream(process.getOutputStream());
++                os.writeBytes(command + "\n");
++                os.writeBytes("exit\n");
++                os.flush();
++                process.waitFor();
++                Log.d("fangzheng", "---1111---");
++        } catch (Exception e) {
++                Log.d("fangzheng", "Exception="+e);
++                return false;
++        } finally {
++                try {
++                        if (os != null) {
++                                os.close();
++                        }
++                        if (process != null) {
++                                process.destroy();
++                        }
++                } catch (Exception e) {
++                        e.printStackTrace();
++                }
++        }
++        return true;
++    }
++
++    /*
++    private int execRootCmd(String path) {
++        int result = -1;
++        DataOutputStream dos = null;
++        try {
++            java.lang.Process process = Runtime.getRuntime().exec("/system/xbin/su");
++            dos = new DataOutputStream(process.getOutputStream());
++            dos.writeBytes("mount -o rw,remount /dev/block/dm-5 /odm" + "\n");
++            File seat_file = new File("/odm/media/seat.zip");
++            if (seat_file.exists()) {
++                 Log.d("fangzheng", "---seat_file_exists---");
++                dos.writeBytes("rm -rf /odm/media/seat.zip" + "\n");
++                dos.flush();
++            }
++            File mfile = new File("/odm/media/");
++            Log.d("fangzheng", "---1111---");
++            if (!mfile.exists()) {
++                Log.d("fangzheng", "---!mfile exists---");
++                dos.writeBytes("mkdir /odm/media/" + "\n");
++                dos.flush();
++            }
++            dos.writeBytes("cp " + path + " /odm/media/" + "\n");
++            dos.flush();
++            Log.d("fangzheng", " start cp patch="+path);
++            dos.writeBytes("chmod 644 odm/media/bootanimation.zip" + "\n");
++            dos.flush();
++            Log.d("fangzheng", "---reboot---");
++            SystemClock.sleep(5000);
++            dos.writeBytes("reboot\n");
++            dos.flush();
++            dos.writeBytes("exit\n");
++            dos.flush();
++            process.waitFor();
++            result = process.exitValue();
++            Log.d("fangzheng", "result="+result);
++        } catch (Exception e) {
++            e.printStackTrace();
++            Log.e("fangzheng","error="+e);
++        } finally {
++            if (dos != null) {
++                try {
++                    dos.close();
++                } catch (IOException e) {
++                    e.printStackTrace();
++                }
++            }
++        }
++        return result;
++    }
++    //add Automatically replace customer's bootanimation.zip tangweiwen 20240824 end
++    */
++
++
+     /**
+      * Create {@link StartupLatencyLogger} that only collects launcher startup latency metrics
+      * without sending them anywhere. Child class can override this method to create logger
+diff --git a/packages/apps/Settings/res/values-zh-rCN/strings.xml b/packages/apps/Settings/res/values-zh-rCN/strings.xml
+index 32ea453965c..68e8505918a 100644
+--- a/packages/apps/Settings/res/values-zh-rCN/strings.xml
++++ b/packages/apps/Settings/res/values-zh-rCN/strings.xml
+@@ -4874,4 +4874,11 @@
+     <string name="timed_restart_summary">该设备每天 <xliff:g id="restart_summary_id">%1$s</xliff:g> 重启</string>
+     <string name="self_start_app_title">开机自启应用</string>
+     <string name="self_start_app_summary">选择一个开机自启动的app</string>
++    <string name="auto_copy_boot_animation_title">自动替换开机动画</string>
+ </resources>
+diff --git a/packages/apps/Settings/res/values/strings.xml b/packages/apps/Settings/res/values/strings.xml
+index 1dccbd1e5a7..71f15f98c53 100644
+--- a/packages/apps/Settings/res/values/strings.xml
++++ b/packages/apps/Settings/res/values/strings.xml
+@@ -12449,4 +12449,10 @@
+     <!--about auto start app-->
+     <string name="self_start_app_title">Auto start-up application</string>
+     <string name="self_start_app_summary">Select an app that starts automatically upon startup</string>
++    <string name="auto_copy_boot_animation_title">Automatically replace startup animation</string>
+ </resources>
+diff --git a/packages/apps/Settings/res/xml/display_settings.xml b/packages/apps/Settings/res/xml/display_settings.xml
+index 3f8768d6094..bcea42247d9 100644
+--- a/packages/apps/Settings/res/xml/display_settings.xml
++++ b/packages/apps/Settings/res/xml/display_settings.xml
+@@ -108,6 +108,19 @@
+             android:key="hide_all_bar"
+             android:title="@string/hide_all_bar" />
+ 
++        <SwitchPreference
++            android:key="repalce_custom_bootanimation"
++            android:title="@string/auto_copy_boot_animation_title"
++            settings:controller="com.android.settings.display.AutoCopySwitchPreferenceController"/>
+         <!--
+             Standard auto-rotation preference that will be shown when device state based
+             auto-rotation settings are NOT available.
+diff --git a/packages/apps/Settings/src/com/android/settings/display/AutoCopySwitchPreferenceController.java b/packages/apps/Settings/src/com/android/settings/display/AutoCopySwitchPreferenceController.java
+new file mode 100755
+index 00000000000..e9886bae79d
+--- /dev/null
++++ b/packages/apps/Settings/src/com/android/settings/display/AutoCopySwitchPreferenceController.java
+@@ -0,0 +1,89 @@
++/*
++ * Copyright (C) 2016 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
++ * except in compliance with the License. You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software distributed under the
++ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
++ * KIND, either express or implied. See the License for the specific language governing
++ * permissions and limitations under the License.
++ */
++package com.android.settings.display;
++
++import android.app.settings.SettingsEnums;
++import android.content.Context;
++import android.content.Intent;
++import android.provider.Settings;
++import android.text.TextUtils;
++import android.util.Log;
++import android.os.SystemProperties;
++
++import androidx.preference.Preference;
++
++import com.android.internal.view.RotationPolicy;
++import com.android.settings.core.TogglePreferenceController;
++
++import java.io.DataOutputStream;
++import java.io.File;
++import java.io.FileInputStream;
++import java.io.FileWriter;
++import com.android.settings.R;
++public class AutoCopySwitchPreferenceController extends TogglePreferenceController
++        implements Preference.OnPreferenceChangeListener {
++
++    private static final String TAG = "AutoCopySwitchPreferenceController";
++    private Context mContext;
++
++    public AutoCopySwitchPreferenceController(Context context, String key) {
++        super(context, key);
++        mContext = context;
++    }
++
++    @Override
++    public boolean isChecked() {
++        int mode = readMode();
++        boolean isChecked = (mode == 1);
++        if (isChecked) {
++            return true;
++        }
++        return false;
++    }
++
++    @Override
++    public boolean setChecked(boolean isChecked) {
++        wirteMode(isChecked);
++        return true;
++    }
++
++    /**
++     * The setting is available, and searchable to all search clients.
++     * AVAILABLE = 0;
++     * UNSUPPORTED_ON_DEVICE == GONE
++     */
++    @Override
++    public int getAvailabilityStatus() {
++        return AVAILABLE;
++    }
++
++    private int readMode() {
++        int copy_switch = SystemProperties.getInt("persist.sys.copy.bootanimation", 0);
++        return copy_switch;
++    }
++
++    private void wirteMode(boolean flag) {
++        Log.d(TAG, "flag: " + flag);
++        if (flag) {
++            SystemProperties.set("persist.sys.copy.bootanimation", "1");
++        } else {
++            SystemProperties.set("persist.sys.copy.bootanimation", "0");
++        }
++    }
++
++    @Override
++    public int getSliceHighlightMenuRes() {
++        return R.string.menu_key_display;
++    }
++}
+\ No newline at end of file
+-- 
+2.34.1

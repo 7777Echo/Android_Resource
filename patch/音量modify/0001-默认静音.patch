@@ -1,0 +1,131 @@
+From 126e05c39cd2ee4f9be93dd26ca978929b6e169b Mon Sep 17 00:00:00 2001
+From: crmszslylkjyxgs_75579 <13077840501@163.com>
+Date: Mon, 11 May 2026 15:21:02 +0800
+Subject: [PATCH] =?UTF-8?q?=E9=BB=98=E8=AE=A4=E6=89=80=E6=9C=89=E9=9F=B3?=
+ =?UTF-8?q?=E9=87=8F=E9=9D=99=E9=9F=B3?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .../base/core/res/res/values/config.xml       |  8 ++---
+ .../media/java/android/media/AudioSystem.java | 24 +++++++--------
+ .../android/server/audio/AudioService.java    | 30 +++++++++----------
+ 3 files changed, 31 insertions(+), 31 deletions(-)
+
+diff --git a/frameworks/base/core/res/res/values/config.xml b/frameworks/base/core/res/res/values/config.xml
+index 9941d419420..4b68e554bd2 100644
+--- a/frameworks/base/core/res/res/values/config.xml
++++ b/frameworks/base/core/res/res/values/config.xml
+@@ -2164,16 +2164,16 @@
+     <bool name="config_volume_down_to_enter_silent">false</bool>
+ 
+     <!-- The number of volume steps for the notification stream -->
+-    <integer name="config_audio_notif_vol_steps">7</integer>
++    <integer name="config_audio_notif_vol_steps">20</integer>
+ 
+     <!-- The default volume for the notification stream -->
+-    <integer name="config_audio_notif_vol_default">5</integer>
++    <integer name="config_audio_notif_vol_default">0</integer>
+ 
+     <!-- The number of volume steps for the ring stream -->
+-    <integer name="config_audio_ring_vol_steps">7</integer>
++    <integer name="config_audio_ring_vol_steps">20</integer>
+ 
+     <!-- The default volume for the ring stream -->
+-    <integer name="config_audio_ring_vol_default">5</integer>
++    <integer name="config_audio_ring_vol_default">0</integer>
+ 
+     <!-- The default value for whether head tracking for
+          spatial audio is enabled for a newly connected audio device -->
+diff --git a/frameworks/base/media/java/android/media/AudioSystem.java b/frameworks/base/media/java/android/media/AudioSystem.java
+index 1f145043075..64fb7354957 100644
+--- a/frameworks/base/media/java/android/media/AudioSystem.java
++++ b/frameworks/base/media/java/android/media/AudioSystem.java
+@@ -2445,18 +2445,18 @@ public class AudioSystem
+ 
+     /** @hide */
+     public static int[] DEFAULT_STREAM_VOLUME = new int[] {
+-        4,  // STREAM_VOICE_CALL
+-        7,  // STREAM_SYSTEM
+-        5,  // STREAM_RING           // configured in AudioService by config_audio_notif_vol_default
+-        5, // STREAM_MUSIC
+-        6,  // STREAM_ALARM
+-        5,  // STREAM_NOTIFICATION   // configured in AudioService by config_audio_ring_vol_default
+-        7,  // STREAM_BLUETOOTH_SCO
+-        7,  // STREAM_SYSTEM_ENFORCED
+-        5, // STREAM_DTMF
+-        5, // STREAM_TTS
+-        5, // STREAM_ACCESSIBILITY
+-        5, // STREAM_ASSISTANT
++        0,  // STREAM_VOICE_CALL
++        0,  // STREAM_SYSTEM
++        0,  // STREAM_RING           // configured in AudioService by config_audio_notif_vol_default
++        0, // STREAM_MUSIC
++        0,  // STREAM_ALARM
++        0,  // STREAM_NOTIFICATION   // configured in AudioService by config_audio_ring_vol_default
++        0,  // STREAM_BLUETOOTH_SCO
++        0,  // STREAM_SYSTEM_ENFORCED
++        0, // STREAM_DTMF
++        0, // STREAM_TTS
++        0, // STREAM_ACCESSIBILITY
++        0, // STREAM_ASSISTANT
+     };
+ 
+     /** @hide */
+diff --git a/frameworks/base/services/core/java/com/android/server/audio/AudioService.java b/frameworks/base/services/core/java/com/android/server/audio/AudioService.java
+index 38f5e3ad838..18a41454e09 100644
+--- a/frameworks/base/services/core/java/com/android/server/audio/AudioService.java
++++ b/frameworks/base/services/core/java/com/android/server/audio/AudioService.java
+@@ -463,33 +463,33 @@ public class AudioService extends IAudioService.Stub
+ 
+    /** Maximum volume index values for audio streams */
+     protected static int[] MAX_STREAM_VOLUME = new int[] {
+-        5,  // STREAM_VOICE_CALL
+-        7,  // STREAM_SYSTEM
+-        7,  // STREAM_RING            // configured by config_audio_ring_vol_steps
+-        15, // STREAM_MUSIC
+-        7,  // STREAM_ALARM
+-        7,  // STREAM_NOTIFICATION    // configured by config_audio_notif_vol_steps
+-        15, // STREAM_BLUETOOTH_SCO
+-        7,  // STREAM_SYSTEM_ENFORCED
+-        15, // STREAM_DTMF
+-        15, // STREAM_TTS
+-        15, // STREAM_ACCESSIBILITY
+-        15  // STREAM_ASSISTANT
++        20,  // STREAM_VOICE_CALL
++        20,  // STREAM_SYSTEM
++        20,  // STREAM_RING            // configured by config_audio_ring_vol_steps
++        20, // STREAM_MUSIC
++        20,  // STREAM_ALARM
++        20,  // STREAM_NOTIFICATION    // configured by config_audio_notif_vol_steps
++        20, // STREAM_BLUETOOTH_SCO
++        20,  // STREAM_SYSTEM_ENFORCED
++        20, // STREAM_DTMF
++        20, // STREAM_TTS
++        20, // STREAM_ACCESSIBILITY
++        20  // STREAM_ASSISTANT
+     };
+ 
+     /** Minimum volume index values for audio streams */
+     protected static int[] MIN_STREAM_VOLUME = new int[] {
+-        1,  // STREAM_VOICE_CALL
++        0,  // STREAM_VOICE_CALL
+         0,  // STREAM_SYSTEM
+         0,  // STREAM_RING
+         0,  // STREAM_MUSIC
+-        1,  // STREAM_ALARM
++        0,  // STREAM_ALARM
+         0,  // STREAM_NOTIFICATION
+         0,  // STREAM_BLUETOOTH_SCO
+         0,  // STREAM_SYSTEM_ENFORCED
+         0,  // STREAM_DTMF
+         0,  // STREAM_TTS
+-        1,  // STREAM_ACCESSIBILITY
++        0,  // STREAM_ACCESSIBILITY
+         0   // STREAM_ASSISTANT
+     };
+ 
+-- 
+2.34.1
+
