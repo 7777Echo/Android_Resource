@@ -1,0 +1,25 @@
+diff --git a/frameworks/base/packages/SystemUI/AndroidManifest.xml b/frameworks/base/packages/SystemUI/AndroidManifest.xml
+index c905c1b2be9..a920fe7cd71 100644
+--- a/frameworks/base/packages/SystemUI/AndroidManifest.xml
++++ b/frameworks/base/packages/SystemUI/AndroidManifest.xml
+@@ -1126,5 +1126,20 @@
+             <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                 tools:node="remove" />
+         </provider>
++        
++         <service 
++            android:name="com.android.systemui.TransparentPopupService"
++            android:enabled="true"
++            android:exported="false" />
++
++        <receiver
++            android:name="com.android.systemui.PopupReceiver"
++            android:exported="true">
++            <intent-filter>
++                <action android:name="com.android.custom.popup.SHOW_TRANSPARENT_DIALOG"/>
++            </intent-filter>
++        </receiver>
++        
++        
+     </application>
+ </manifest>

@@ -1,0 +1,133 @@
+diff --git a/frameworks/base/services/core/java/com/android/server/power/PowerManagerService.java b/frameworks/base/services/core/java/com/android/server/power/PowerManagerService.java
+index 804ff6f3286..330692231ca 100644
+--- a/frameworks/base/services/core/java/com/android/server/power/PowerManagerService.java
++++ b/frameworks/base/services/core/java/com/android/server/power/PowerManagerService.java
+@@ -162,8 +162,8 @@ import android.app.AlarmManager;
+ import android.content.IntentFilter;
+ import android.content.BroadcastReceiver;
+ import android.os.SystemProperties;
++import android.util.Log;
+ //---------------
+-
+ /**
+  * The power manager service is responsible for coordinating power management
+  * functions on the device.
+@@ -407,6 +407,16 @@ public final class PowerManagerService extends SystemService
+     private @WakeReason int mLastGlobalWakeReason;
+     private @GoToSleepReason int mLastGlobalSleepReason;
+ 
++    public static final int MSG_SHOW_CUSTOM_POPUP = 1001;
++    public static final int MSG_HIDE_CUSTOM_POPUP = 1002;
++    public static final long CUSTOM_POPUP_TIMEOUT = 2 * 60 * 1000; // 2分钟
++
++    private Handler mCustomPopupHandler;
++    private boolean mCustomPopupShown = false;
++    private long mLastUserActivityTimeForPopup = 0;
++
++
++
+     //----rk-code----
+     //add for Eink bright screen standby
+     private long mLastUserActivityTimeElapsedRealTime;
+@@ -1412,6 +1422,15 @@ public final class PowerManagerService extends SystemService
+             mNativeWrapper.nativeSetPowerMode(Mode.DOUBLE_TAP_TO_WAKE, false);
+             mInjector.invalidateIsInteractiveCaches();
+         }
++        
++        
++           // 初始化自定义弹窗Handler
++        //   Looper looper = new Handler(Looper.getMainLooper());
++        //   mCustomPopupHandler = new CustomPopupHandler(looper);
++           
++           // 记录初始时间
++           mLastUserActivityTimeForPopup = mClock.uptimeMillis();
++           Log.d("fangzheng","---PowerManagerService---");
+     }
+ 
+     private void onFlip(boolean isFaceDown) {
+@@ -2254,8 +2273,67 @@ public final class PowerManagerService extends SystemService
+                     uid)) {
+                 updatePowerStateLocked();
+             }
++            Log.d("fangzheng","---userActivityInternal---");
++            // 更新自定义弹窗相关时间
++            mLastUserActivityTimeForPopup = eventTime;
++            cancelCustomPopupTimeout();
++            scheduleCustomPopupTimeout();
++        }
++    }
++
++
++     private void scheduleCustomPopupTimeout() {
++           synchronized (mLock) {                   
++                   long nextPopupTime = mLastUserActivityTimeForPopup + CUSTOM_POPUP_TIMEOUT;
++                   long delay = nextPopupTime - mClock.uptimeMillis();
++                   
++                   if (delay > 0) {
++                       //mCustomPopupHandler.removeMessages(MSG_SHOW_CUSTOM_POPUP);
++                       //Message msg = mCustomPopupHandler.obtainMessage(MSG_SHOW_CUSTOM_POPUP);
++                       //mCustomPopupHandler.sendMessageDelayed(msg, delay);
++                         mHandler.removeMessages(MSG_SHOW_CUSTOM_POPUP);
++                         Message msg = mHandler.obtainMessage(MSG_SHOW_CUSTOM_POPUP);
++                         mHandler.sendMessageDelayed(msg, CUSTOM_POPUP_TIMEOUT);
++                         Log.d("fangzheng","---Delayed---");
++                   } else {
++                       // 如果已经超时，立即显示弹窗
++                         showCustomTransparentPopup();
++                         Log.d("fangzheng","---showPopup---");
++                   }
++               
++           
++           }
++     }
++
++
++    private void cancelCustomPopupTimeout() {
++            mHandler.removeMessages(MSG_SHOW_CUSTOM_POPUP);
++            Message msg = mHandler.obtainMessage(MSG_HIDE_CUSTOM_POPUP);
++            mHandler.sendMessage(msg);
++            Log.d("fangzheng","---cancel---");
++   
++    }
++
++    private void showCustomTransparentPopup() {
++        synchronized (mLock) {
++            if (mCustomPopupShown) {
++                return; // 弹窗已显示，不再重复显示
++            }
++            
++            // 检查设备是否处于唤醒状态
++            if (getGlobalWakefulnessLocked()== WAKEFULNESS_AWAKE) {
++                mCustomPopupShown = true;
++                
++                // 发送广播启动透明弹窗服务
++                Intent intent = new Intent("com.android.custom.popup.SHOW_TRANSPARENT_DIALOG");
++                intent.putExtra("timestamp", System.currentTimeMillis());
++                intent.setPackage("com.android.systemui");
++                mContext.sendBroadcast(intent);
++                Log.d("fangzheng","---sendBroadcast---");
++            }
+         }
+     }
++    
+ 
+     private void napInternal(long eventTime, int uid, boolean allowWake) {
+         synchronized (mLock) {
+@@ -5625,6 +5703,10 @@ public final class PowerManagerService extends SystemService
+                     mUpdatePowerStateInProgressSleep=false;
+                     break;
+                 //--------------
++                
++                case MSG_SHOW_CUSTOM_POPUP:
++                     showCustomTransparentPopup();
++                    break;                
+             }
+ 
+             return true;
+@@ -7489,4 +7571,4 @@ public final class PowerManagerService extends SystemService
+         }
+         return false;
+     }
+-}
++}
+\ No newline at end of file
