@@ -68,3 +68,7 @@ adb push D:\Projects\MC11_APPS\igentai\appSrc\AutoBluetooth\app\build\outputs\ap
 打开触摸反馈 和 指针
 adb shell settings put system show_touches 1
 adb shell settings put system pointer_location 1
+
+跳转到launcher3页面
+
+adb shell am start com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher
