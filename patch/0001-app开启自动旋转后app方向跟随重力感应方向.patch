@@ -1,0 +1,63 @@
+From df11b3aa797b3ed57e303406c849b7c864c7150f Mon Sep 17 00:00:00 2001
+From: crmszslylkjyxgs_75579 <13077840501@163.com>
+Date: Wed, 27 May 2026 19:46:39 +0800
+Subject: [PATCH] =?UTF-8?q?=E5=85=BC=E5=AE=B9=E8=AE=BE=E7=BD=AE=E6=89=8B?=
+ =?UTF-8?q?=E5=8A=A8=E6=97=8B=E8=BD=AC=E5=92=8Capp=E8=B7=9F=E9=9A=8F?=
+ =?UTF-8?q?=E9=87=8D=E5=8A=9B=E6=84=9F=E5=BA=94=E6=97=8B=E8=BD=AC?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .../android/server/wm/DisplayRotation.java    | 21 +++++++++++++++++--
+ 1 file changed, 19 insertions(+), 2 deletions(-)
+
+diff --git a/frameworks/base/services/core/java/com/android/server/wm/DisplayRotation.java b/frameworks/base/services/core/java/com/android/server/wm/DisplayRotation.java
+index 94df77a58eb..9eb4dddbe77 100644
+--- a/frameworks/base/services/core/java/com/android/server/wm/DisplayRotation.java
++++ b/frameworks/base/services/core/java/com/android/server/wm/DisplayRotation.java
+@@ -88,7 +88,7 @@ import java.lang.annotation.Retention;
+ import java.lang.annotation.RetentionPolicy;
+ import java.util.ArrayDeque;
+ import java.util.Set;
+-
++import android.util.Log;
+ /**
+  * Defines the mapping between orientation and rotation of a display.
+  * Non-public methods are assumed to run inside WM lock.
+@@ -1197,6 +1197,17 @@ public class DisplayRotation {
+         mAllowAllRotations = ALLOW_ALL_ROTATIONS_UNDEFINED;
+     }
+ 
++    //add Add a check to determine whether the device has a gravity sensor and whether auto-rotate is enabled fangzheng 20260527 start
++    public static boolean isGravityAndAutoRotationEnabled(Context context) {
++               boolean autoRotationEnabled = Settings.System.getInt(
++                context.getContentResolver(),
++                Settings.System.ACCELEROMETER_ROTATION, 0
++        ) == 1;
++        Log.d("fz", "autoRotationEnabled " + autoRotationEnabled);
++        return autoRotationEnabled;
++    }
++    //add Add a check to determine whether the device has a gravity sensor and whether auto-rotate is enabled fangzheng 20260527 end
++    
+     /**
+      * Given an orientation constant, returns the appropriate surface rotation, taking into account
+      * sensors, docking mode, rotation lock, and other factors.
+@@ -1217,7 +1228,13 @@ public class DisplayRotation {
+                 Surface.rotationToString(mUserRotation), mUserRotation,
+                 mUserRotationMode == WindowManagerPolicy.USER_ROTATION_LOCKED
+                         ? "USER_ROTATION_LOCKED" : "");
+-
++                        
++        //add Add a check to determine whether the device has a gravity sensor and whether auto-rotate is enabled fangzheng 20260527 start        
++        if(isGravityAndAutoRotationEnabled(mContext)){
++            orientation = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR;
++        }        
++        //add Add a check to determine whether the device has a gravity sensor and whether auto-rotate is enabled fangzheng 20260527 end
++        
+         if (isFixedToUserRotation()) {
+             return mUserRotation;
+         }
+-- 
+2.34.1
+
