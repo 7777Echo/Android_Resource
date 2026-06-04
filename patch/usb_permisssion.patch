@@ -1,0 +1,16 @@
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/usb/UsbPermissionActivity.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/usb/UsbPermissionActivity.java
+index 9484d3a638..8410638912 100644
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/usb/UsbPermissionActivity.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/usb/UsbPermissionActivity.java
+@@ -61,7 +61,10 @@ public class UsbPermissionActivity extends UsbDialogActivity {
+         if (!useRecordWarning && mDialogHelper.canBeDefault()) {
+             addAlwaysUseCheckbox();
+         }
+-        setupAlert();
++        //setupAlert();
++        mPermissionGranted = true;
++        mDialogHelper.grantUidAccessPermission();
++        finish();
+     }
+ 
+     @Override

@@ -1,0 +1,21 @@
+diff --git a/packages/apps/Settings/res/layout/fallback_home_finishing_boot.xml b/packages/apps/Settings/res/layout/fallback_home_finishing_boot.xml
+index 333eb5e4fa..ca96167939 100644
+--- a/packages/apps/Settings/res/layout/fallback_home_finishing_boot.xml
++++ b/packages/apps/Settings/res/layout/fallback_home_finishing_boot.xml
+@@ -31,6 +31,7 @@
+         android:layout_marginEnd="16dp">
+ 
+         <TextView
++            android:visibility="gone"
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"
+             android:textSize="20sp"
+@@ -38,6 +39,7 @@
+             android:text="@*android:string/android_start_title"/>
+ 
+         <ProgressBar
++            android:visibility="gone"
+             style="@android:style/Widget.Material.ProgressBar.Horizontal"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+
