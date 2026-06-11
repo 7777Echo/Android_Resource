@@ -1,33 +1,20 @@
-From c1d565c5f8b88a36daab2217d8fc1d17a36abf7d Mon Sep 17 00:00:00 2001
+From 1041875fc4f7719f2e0981c9ffe455a0e0319527 Mon Sep 17 00:00:00 2001
 From: crmszslylkjyxgs_75579 <13077840501@163.com>
-Date: Tue, 9 Jun 2026 17:07:08 +0800
-Subject: [PATCH] =?UTF-8?q?=E6=B3=A1=E6=B3=A1=E5=9B=BE=E5=B1=82?=
+Date: Thu, 11 Jun 2026 17:27:56 +0800
+Subject: [PATCH] =?UTF-8?q?=E6=97=A0=E6=93=8D=E4=BD=9C=E6=B3=A1=E6=B3=A1?=
+ =?UTF-8?q?=E5=9B=BE=E5=B1=82?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 ---
- .../rockchip/common/build/rockchip/build.sh   |   2 +-
  .../packages/SystemUI/AndroidManifest.xml     |   6 +
  .../statusbar/phone/CentralSurfacesImpl.java  |  41 ++-
- .../phone/TransparentPopupService.java        | 315 ++++++++++++++++++
+ .../phone/TransparentPopupService.java        | 324 ++++++++++++++++++
  .../server/power/PowerManagerService.java     |  98 +++++-
- 5 files changed, 456 insertions(+), 6 deletions(-)
+ 4 files changed, 464 insertions(+), 5 deletions(-)
  create mode 100755 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/TransparentPopupService.java
 
-diff --git a/device/rockchip/common/build/rockchip/build.sh b/device/rockchip/common/build/rockchip/build.sh
-index a6aa9e0fa82..82cd6d649e8 100755
---- a/device/rockchip/common/build/rockchip/build.sh
-+++ b/device/rockchip/common/build/rockchip/build.sh
-@@ -42,7 +42,7 @@ BUILD_OTA=false
- BUILD_PACKING=false
- KERNEL_DTS=""
- BUILD_VERSION=""
--BUILD_JOBS=16
-+BUILD_JOBS=64
- NEW_SPL=""
- 
- BUILD_VARIANT=$TARGET_BUILD_VARIANT
 diff --git a/frameworks/base/packages/SystemUI/AndroidManifest.xml b/frameworks/base/packages/SystemUI/AndroidManifest.xml
 index c905c1b2be9..0e8f1c49cbd 100644
 --- a/frameworks/base/packages/SystemUI/AndroidManifest.xml
@@ -105,10 +92,10 @@ index 3b7c6c8d6aa..326d0fa571d 100644
      void registerCallbacks() {
 diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/TransparentPopupService.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/TransparentPopupService.java
 new file mode 100755
-index 00000000000..c0098f2cc5e
+index 00000000000..fd25fd67bff
 --- /dev/null
 +++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/TransparentPopupService.java
-@@ -0,0 +1,315 @@
+@@ -0,0 +1,324 @@
 +/*
 + * Copyright (C) 2015 The Android Open Source Project
 + *
@@ -214,14 +201,23 @@ index 00000000000..c0098f2cc5e
 +       // mBubbleLayout.postDelayed(this::dismissPopup, 10000);
 +    }
 +
-+    private void dismissPopup() {       
-+        mPopupWindow.dismiss();     
++    private void dismissPopup() {
++    if (mBubbleLayout != null) {
 +        mBubbleLayout.stopBubbleAnimation();
-+        mPopupWindow = null;
++        try {
++            mWindowManager.removeView(mBubbleLayout);
++        } catch (IllegalArgumentException e) {
++            Log.w(TAG, "View not attached to window manager");
++        }
 +        mBubbleLayout = null;
-+        stopSelf();
-+        Log.d("fangzheng","---dismissPopup---");
 +    }
++    if (mPopupWindow != null) {
++        mPopupWindow.dismiss();
++        mPopupWindow = null;
++    }
++    stopSelf();
++    Log.d("fangzheng", "---dismissPopup---");
++}
 +
 +    /**
 +     * 自定义泡泡布局
