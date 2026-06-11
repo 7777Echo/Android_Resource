@@ -1,0 +1,567 @@
+From c1d565c5f8b88a36daab2217d8fc1d17a36abf7d Mon Sep 17 00:00:00 2001
+From: crmszslylkjyxgs_75579 <13077840501@163.com>
+Date: Tue, 9 Jun 2026 17:07:08 +0800
+Subject: [PATCH] =?UTF-8?q?=E6=B3=A1=E6=B3=A1=E5=9B=BE=E5=B1=82?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .../rockchip/common/build/rockchip/build.sh   |   2 +-
+ .../packages/SystemUI/AndroidManifest.xml     |   6 +
+ .../statusbar/phone/CentralSurfacesImpl.java  |  41 ++-
+ .../phone/TransparentPopupService.java        | 315 ++++++++++++++++++
+ .../server/power/PowerManagerService.java     |  98 +++++-
+ 5 files changed, 456 insertions(+), 6 deletions(-)
+ create mode 100755 frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/TransparentPopupService.java
+
+diff --git a/device/rockchip/common/build/rockchip/build.sh b/device/rockchip/common/build/rockchip/build.sh
+index a6aa9e0fa82..82cd6d649e8 100755
+--- a/device/rockchip/common/build/rockchip/build.sh
++++ b/device/rockchip/common/build/rockchip/build.sh
+@@ -42,7 +42,7 @@ BUILD_OTA=false
+ BUILD_PACKING=false
+ KERNEL_DTS=""
+ BUILD_VERSION=""
+-BUILD_JOBS=16
++BUILD_JOBS=64
+ NEW_SPL=""
+ 
+ BUILD_VARIANT=$TARGET_BUILD_VARIANT
+diff --git a/frameworks/base/packages/SystemUI/AndroidManifest.xml b/frameworks/base/packages/SystemUI/AndroidManifest.xml
+index c905c1b2be9..0e8f1c49cbd 100644
+--- a/frameworks/base/packages/SystemUI/AndroidManifest.xml
++++ b/frameworks/base/packages/SystemUI/AndroidManifest.xml
+@@ -1126,5 +1126,11 @@
+             <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                 tools:node="remove" />
+         </provider>
++                      
++         <service 
++            android:name=".statusbar.phone.TransparentPopupService"
++            android:enabled="true"
++            android:exported="false" />
++        
+     </application>
+ </manifest>
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java
+index 3b7c6c8d6aa..326d0fa571d 100644
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/CentralSurfacesImpl.java
+@@ -266,7 +266,7 @@ import java.util.concurrent.Executor;
+ import javax.inject.Inject;
+ import javax.inject.Named;
+ import javax.inject.Provider;
+-
++import android.os.Build;
+ /**
+  * A class handling initialization and coordination between some of the key central surfaces in
+  * System UI: The notification shade, the keyguard (lockscreen), and the status bar.
+@@ -1178,8 +1178,43 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces {
+                 (requestTopUi, componentTag) -> mMainExecutor.execute(() ->
+                         mNotificationShadeWindowController.setRequestTopUi(
+                                 requestTopUi, componentTag))));
+-    }
+-
++                                
++                                
++         // 1. 创建广播实例
++        myReceiver = new MyBroadcastReceiver();
++        // 2. 创建过滤器（要监听什么广播）
++        IntentFilter filter = new IntentFilter();
++        filter.addAction("com.android.custom.popup.SHOW_TRANSPARENT_DIALOG"); // 
++        filter.addAction("com.android.custom.popup.HIDE_TRANSPARENT_DIALOG");   //                       
++        mContext.registerReceiver(myReceiver,filter, PERMISSION_SELF,
++                null, Context.RECEIVER_EXPORTED_UNAUDITED);                                                       
++    }
++    
++    private MyBroadcastReceiver myReceiver;
++    
++    class MyBroadcastReceiver extends BroadcastReceiver{
++       @Override
++       public void onReceive(Context context, Intent intent) {
++           String action = intent.getAction();
++           if(action.equals("com.android.custom.popup.SHOW_TRANSPARENT_DIALOG")){
++              Intent serviceIntent1 = new Intent(context, TransparentPopupService.class);
++            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
++                context.startService(serviceIntent1);
++                Log.d("fangzheng","---startForegroundService1---");
++            }
++           }
++            if(action.equals("com.android.custom.popup.HIDE_TRANSPARENT_DIALOG")){
++              Intent serviceIntent2 = new Intent(context, TransparentPopupService.class);
++            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
++                serviceIntent2.setAction("CLOSE_POP");
++                context.startService(serviceIntent2);
++                Log.d("fangzheng","---startForegroundService2---");
++            }
++          
++       }
++   }
++}
++       
+     @VisibleForTesting
+     /** Registers listeners/callbacks with external dependencies. */
+     void registerCallbacks() {
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/TransparentPopupService.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/TransparentPopupService.java
+new file mode 100755
+index 00000000000..c0098f2cc5e
+--- /dev/null
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/TransparentPopupService.java
+@@ -0,0 +1,315 @@
++/*
++ * Copyright (C) 2015 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.systemui.statusbar.phone;
++
++import android.animation.Animator;
++import android.animation.AnimatorSet;
++import android.animation.ValueAnimator;
++import android.app.Service;
++import android.content.Intent;
++import android.graphics.Canvas;
++import android.graphics.Color;
++import android.graphics.Paint;
++import android.graphics.PixelFormat;
++import android.graphics.RectF;
++import android.graphics.drawable.ColorDrawable;
++import android.os.IBinder;
++import android.view.View;
++import android.view.ViewGroup;
++import android.view.WindowManager;
++import android.view.animation.AccelerateDecelerateInterpolator;
++import android.widget.LinearLayout;
++import android.widget.PopupWindow;
++import android.util.Log;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Random;
++
++public class TransparentPopupService extends Service {
++    private static final String TAG = "TransparentPopupService";
++    private PopupWindow mPopupWindow;
++    private WindowManager mWindowManager;
++    private BubbleLayout mBubbleLayout;
++    private static final int BUBBLE_COUNT = 8; // 泡泡数量
++    private static final long ANIMATION_DURATION = 6000; // 单个泡泡动画时长
++
++    @Override
++    public IBinder onBind(Intent intent) {
++        return null;
++    }
++
++    @Override
++    public int onStartCommand(Intent intent, int flags, int startId) {
++        if(intent != null && "CLOSE_POP".equals(intent.getAction())){
++           dismissPopup();
++           stopService(intent);
++           Log.d("fangzheng","---CLOSE_POP---");
++           return START_NOT_STICKY;
++        }
++           showBubblePopup();
++           return START_STICKY; // 服务被杀死后重启
++    }
++
++    private void showBubblePopup() {
++        mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
++
++        // 创建自定义泡泡布局
++        mBubbleLayout = new BubbleLayout(this);
++        mBubbleLayout.setLayoutParams(new ViewGroup.LayoutParams(
++                ViewGroup.LayoutParams.MATCH_PARENT,
++                ViewGroup.LayoutParams.MATCH_PARENT));
++        mBubbleLayout.setBackgroundColor(Color.parseColor("#80000000")); // 半透明背景
++
++        // 创建PopupWindow
++        mPopupWindow = new PopupWindow(mBubbleLayout,
++                ViewGroup.LayoutParams.MATCH_PARENT,
++                ViewGroup.LayoutParams.MATCH_PARENT,
++                false);
++
++        mPopupWindow.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
++        mPopupWindow.setTouchable(true);
++        mPopupWindow.setOutsideTouchable(false);
++
++        // 设置Window属性
++        WindowManager.LayoutParams params = new WindowManager.LayoutParams();
++        params.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
++        params.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
++                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL |
++                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN;
++        params.format = PixelFormat.TRANSLUCENT;
++        params.width = ViewGroup.LayoutParams.MATCH_PARENT;
++        params.height = ViewGroup.LayoutParams.MATCH_PARENT;
++
++        mWindowManager.addView(mBubbleLayout, params);
++
++        // 启动泡泡动画
++        mBubbleLayout.startBubbleAnimation();
++
++        // 10秒后自动消失（可根据需求调整）
++       // mBubbleLayout.postDelayed(this::dismissPopup, 10000);
++    }
++
++    private void dismissPopup() {       
++        mPopupWindow.dismiss();     
++        mBubbleLayout.stopBubbleAnimation();
++        mPopupWindow = null;
++        mBubbleLayout = null;
++        stopSelf();
++        Log.d("fangzheng","---dismissPopup---");
++    }
++
++    /**
++     * 自定义泡泡布局
++     */
++    private static class BubbleLayout extends LinearLayout {
++        private final Random mRandom = new Random();
++        private final List<Bubble> mBubbles = new ArrayList<>();
++        private final Paint mBubblePaint;
++        private List<AnimatorSet> mAnimatorSets = new ArrayList<>();
++
++        public BubbleLayout(TransparentPopupService context) {
++            super(context);
++            setWillNotDraw(false); // 开启自定义绘制
++
++            // 初始化泡泡画笔
++            mBubblePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++            mBubblePaint.setStyle(Paint.Style.FILL);
++            mBubblePaint.setAlpha(200); // 泡泡透明度
++
++            // 初始化泡泡数据
++            initBubbles();
++        }
++
++        /**
++         * 初始化泡泡参数
++         */
++        private void initBubbles() {
++            mBubbles.clear();
++            for (int i = 0; i < BUBBLE_COUNT; i++) {
++                Bubble bubble = new Bubble();
++                // 随机泡泡颜色（浅色系为主，模拟泡泡质感）
++                bubble.color = Color.rgb(
++                        150 + mRandom.nextInt(105),
++                        150 + mRandom.nextInt(105),
++                        200 + mRandom.nextInt(55)
++                );
++                // 随机泡泡大小（20-80dp）
++                float dp = getResources().getDisplayMetrics().density;
++                bubble.radius = (20 + mRandom.nextInt(60)) * dp;
++                // 初始位置（屏幕内随机）
++                bubble.x = mRandom.nextInt(getResources().getDisplayMetrics().widthPixels);
++                bubble.y = mRandom.nextInt(getResources().getDisplayMetrics().heightPixels);
++                mBubbles.add(bubble);
++            }
++        }
++
++        /**
++         * 启动泡泡动画
++         */
++        public void startBubbleAnimation() {
++            stopBubbleAnimation(); // 先停止已有动画
++            mAnimatorSets = new ArrayList<>();
++
++            for (Bubble bubble : mBubbles) {
++                AnimatorSet animatorSet = createBubbleAnimator(bubble);
++                animatorSet.start();
++                mAnimatorSets.add(animatorSet);
++            }
++        }
++
++        /**
++         * 停止泡泡动画
++         */
++        public void stopBubbleAnimation() {
++            for (AnimatorSet set : mAnimatorSets) {
++                set.cancel();
++            }
++            mAnimatorSets.clear();
++        }
++
++        /**
++         * 创建单个泡泡的动画集合（移动+缩放+透明度）
++         */
++        private AnimatorSet createBubbleAnimator(Bubble bubble) {
++            int screenWidth = getResources().getDisplayMetrics().widthPixels;
++            int screenHeight = getResources().getDisplayMetrics().heightPixels;
++
++            // 移动动画（X轴）
++            ValueAnimator xAnimator = ValueAnimator.ofFloat(
++                    bubble.x,
++                    mRandom.nextInt(screenWidth)
++            );
++            xAnimator.setDuration(ANIMATION_DURATION);
++            xAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
++            xAnimator.addUpdateListener(animation -> {
++                bubble.x = (float) animation.getAnimatedValue();
++                invalidate(); // 重绘布局
++            });
++
++            // 移动动画（Y轴）
++            ValueAnimator yAnimator = ValueAnimator.ofFloat(
++                    bubble.y,
++                    mRandom.nextInt(screenHeight)
++            );
++            yAnimator.setDuration(ANIMATION_DURATION);
++            yAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
++            yAnimator.addUpdateListener(animation -> {
++                bubble.y = (float) animation.getAnimatedValue();
++                invalidate();
++            });
++
++            // 缩放动画
++            ValueAnimator scaleAnimator = ValueAnimator.ofFloat(
++                    1.0f,
++                    0.7f + mRandom.nextFloat() * 0.8f,
++                    1.0f
++            );
++            scaleAnimator.setDuration(ANIMATION_DURATION);
++            scaleAnimator.addUpdateListener(animation -> {
++                bubble.scale = (float) animation.getAnimatedValue();
++                invalidate();
++            });
++
++            // 透明度动画
++            ValueAnimator alphaAnimator = ValueAnimator.ofInt(
++                    200,
++                    100 + mRandom.nextInt(100),
++                    200
++            );
++            alphaAnimator.setDuration(ANIMATION_DURATION);
++            alphaAnimator.addUpdateListener(animation -> {
++                bubble.alpha = (int) animation.getAnimatedValue();
++                invalidate();
++            });
++
++            // 动画集合
++            AnimatorSet animatorSet = new AnimatorSet();
++            animatorSet.playTogether(xAnimator, yAnimator, scaleAnimator, alphaAnimator);
++            animatorSet.setInterpolator(new AccelerateDecelerateInterpolator());
++            // 动画循环
++            animatorSet.addListener(new Animator.AnimatorListener() {
++                @Override
++                public void onAnimationStart(Animator animation) {}
++
++                @Override
++                public void onAnimationEnd(Animator animation) {
++                    // 动画结束后重新启动，实现持续流动
++                    createBubbleAnimator(bubble).start();
++                }
++
++                @Override
++                public void onAnimationCancel(Animator animation) {}
++
++                @Override
++                public void onAnimationRepeat(Animator animation) {}
++            });
++
++            return animatorSet;
++        }
++
++        @Override
++        protected void onDraw(Canvas canvas) {
++            super.onDraw(canvas);
++            // 绘制所有泡泡
++            for (Bubble bubble : mBubbles) {
++                mBubblePaint.setColor(bubble.color);
++                mBubblePaint.setAlpha(bubble.alpha);
++
++                // 计算缩放后的泡泡尺寸
++                float scaledRadius = bubble.radius * bubble.scale;
++                RectF rectF = new RectF(
++                        bubble.x - scaledRadius,
++                        bubble.y - scaledRadius,
++                        bubble.x + scaledRadius,
++                        bubble.y + scaledRadius
++                );
++
++                // 绘制圆形泡泡
++                canvas.drawOval(rectF, mBubblePaint);
++
++                // 绘制泡泡高光（模拟反光效果）
++                Paint highlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++                highlightPaint.setColor(Color.WHITE);
++                highlightPaint.setAlpha(bubble.alpha / 2);
++                RectF highlightRect = new RectF(
++                        bubble.x - scaledRadius / 2,
++                        bubble.y - scaledRadius * 0.8f,
++                        bubble.x,
++                        bubble.y - scaledRadius / 2
++                );
++                canvas.drawOval(highlightRect, highlightPaint);
++            }
++        }
++
++        /**
++         * 泡泡数据类
++         */
++        private static class Bubble {
++            float x;          // X坐标
++            float y;          // Y坐标
++            float radius;     // 基础半径
++            float scale = 1.0f; // 缩放比例
++            int color;        // 颜色
++            int alpha = 200;  // 透明度
++        }
++    }
++
++    @Override
++    public void onDestroy() {      
++        super.onDestroy();
++    }
++}
+\ No newline at end of file
+diff --git a/frameworks/base/services/core/java/com/android/server/power/PowerManagerService.java b/frameworks/base/services/core/java/com/android/server/power/PowerManagerService.java
+index 804ff6f3286..321645dd1e5 100644
+--- a/frameworks/base/services/core/java/com/android/server/power/PowerManagerService.java
++++ b/frameworks/base/services/core/java/com/android/server/power/PowerManagerService.java
+@@ -162,6 +162,7 @@ import android.app.AlarmManager;
+ import android.content.IntentFilter;
+ import android.content.BroadcastReceiver;
+ import android.os.SystemProperties;
++import android.util.Log;
+ //---------------
+ 
+ /**
+@@ -406,6 +407,13 @@ public final class PowerManagerService extends SystemService
+     // Last reason the device went to sleep.
+     private @WakeReason int mLastGlobalWakeReason;
+     private @GoToSleepReason int mLastGlobalSleepReason;
++    
++    public static final int MSG_SHOW_CUSTOM_POPUP = 1001;
++    public static final int MSG_HIDE_CUSTOM_POPUP = 1002;
++    public static final long CUSTOM_POPUP_TIMEOUT = 2 * 60 * 1000; // 2分钟
++
++    private boolean mCustomPopupShown = false;
++    private long mLastUserActivityTimeForPopup = 0;
+ 
+     //----rk-code----
+     //add for Eink bright screen standby
+@@ -2239,6 +2247,7 @@ public final class PowerManagerService extends SystemService
+                 if (userActivityNoUpdateLocked(eventTime, event, flags, uid)) {
+                     updatePowerStateLocked();
+                 }
++
+                 return;
+             }
+ 
+@@ -2254,8 +2263,85 @@ public final class PowerManagerService extends SystemService
+                     uid)) {
+                 updatePowerStateLocked();
+             }
+-        }
+-    }
++            Log.d("fangzheng","---用户最后一次触摸---");
++            // 更新自定义弹窗相关时间
++            mLastUserActivityTimeForPopup = eventTime;
++            cancelCustomPopupTimeout();
++            scheduleCustomPopupTimeout();            
++        }
++    }
++    
++    
++    private void scheduleCustomPopupTimeout() {
++           synchronized (mLock) {                   
++                   long nextPopupTime = mLastUserActivityTimeForPopup + CUSTOM_POPUP_TIMEOUT;
++                   long delay = nextPopupTime - mClock.uptimeMillis();
++                   
++                   if (delay > 0) {                     
++                         mHandler.removeMessages(MSG_SHOW_CUSTOM_POPUP);
++                         Message msg = mHandler.obtainMessage(MSG_SHOW_CUSTOM_POPUP);
++                         mHandler.sendMessageDelayed(msg, CUSTOM_POPUP_TIMEOUT);
++                         Log.d("fangzheng","---Delayed---");
++                   } else {
++                       // 如果已经超时，立即显示弹窗
++                         showCustomTransparentPopup();
++                         Log.d("fangzheng","---showPopup---");
++                   }                         
++           }
++    }
++
++    private void cancelCustomPopupTimeout() {
++            mHandler.removeMessages(MSG_SHOW_CUSTOM_POPUP);
++            Message msg = mHandler.obtainMessage(MSG_HIDE_CUSTOM_POPUP);
++            mHandler.sendMessage(msg);
++            Log.d("fangzheng","---cancel---");
++   
++    }
++
++    private void showCustomTransparentPopup() {
++        synchronized (mLock) {
++            if (mCustomPopupShown) {
++                return; // 弹窗已显示，不再重复显示
++            }
++            
++            // 检查设备是否处于唤醒状态
++            if (getGlobalWakefulnessLocked()== WAKEFULNESS_AWAKE) {
++                mCustomPopupShown = true;
++                
++                // 发送广播启动透明弹窗服务
++                Intent intent = new Intent("com.android.custom.popup.SHOW_TRANSPARENT_DIALOG");
++                intent.putExtra("timestamp", System.currentTimeMillis());
++                intent.setPackage("com.android.systemui");
++                mContext.sendBroadcast(intent);
++                Log.d("fangzheng","---sendBroadcast---");
++            }
++         }
++     }
++     
++      private void hideCustomTransparentPopup() {
++        synchronized (mLock) {
++            Log.d("fangzheng","---mCustomPopupShown---"+mCustomPopupShown);
++            if (!mCustomPopupShown) {
++                return; // 弹窗未显示，不再重复取消
++            }
++            
++            // 检查设备是否处于唤醒状态
++            if (getGlobalWakefulnessLocked()== WAKEFULNESS_AWAKE) {
++                mCustomPopupShown = false;
++                
++                // 发送广播启动透明弹窗服务
++                Intent intent = new Intent("com.android.custom.popup.HIDE_TRANSPARENT_DIALOG");
++                intent.putExtra("timestamp", System.currentTimeMillis());
++                intent.setPackage("com.android.systemui");
++                mContext.sendBroadcast(intent);
++                Log.d("fangzheng","---sendBroadcast---");
++            }
++         }
++     }
++     
++     
++     
++     
+ 
+     private void napInternal(long eventTime, int uid, boolean allowWake) {
+         synchronized (mLock) {
+@@ -5625,6 +5711,14 @@ public final class PowerManagerService extends SystemService
+                     mUpdatePowerStateInProgressSleep=false;
+                     break;
+                 //--------------
++                case MSG_SHOW_CUSTOM_POPUP:
++                     showCustomTransparentPopup();
++                     Log.d("fangzheng","---msg_show---");
++                     break;
++                case MSG_HIDE_CUSTOM_POPUP:
++                     hideCustomTransparentPopup();
++                     Log.d("fangzheng","---msg_hide---");
++                     break;                     
+             }
+ 
+             return true;
+-- 
+2.34.1
+
