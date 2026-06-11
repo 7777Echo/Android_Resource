@@ -8,6 +8,8 @@ git commit -m "备注信息"
 
 git reset --soft HEAD~1  # 回退到上一个提交，保留更改
 
+git reset --hard HEAD~1 回退到上一个提交，不保留更改
+
 git pull orgin matser 建议在git add之前拉去
 
 git push orgin <具体的分支> 推送分支
@@ -56,3 +58,5 @@ git pull等于git fetch + git merge
 git commit --amend --no-edit 追加后不做修改
 
 git log | grep "xxxx" -B 5       查看对应的log以及显示log信息5行
+
+git cherry-pick <commit-id>  将某个分支提交的代码合并到当前分支
