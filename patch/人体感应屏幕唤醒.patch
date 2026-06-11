@@ -1,0 +1,48 @@
+diff --git a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java
+index 5d6b0b2ec2..b1cf031f47 100755
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBar.java
+@@ -253,6 +253,11 @@ import javax.inject.Provider;
+ 
+ import dagger.Lazy;
+ 
++import android.hardware.Sensor;
++import android.hardware.SensorEvent;
++import android.hardware.SensorEventListener;
++import android.hardware.SensorManager;
++
+ public class StatusBar extends SystemUI implements DemoMode,
+         ActivityStarter, KeyguardStateController.Callback,
+         OnHeadsUpChangedListener, CommandQueue.Callbacks,
+@@ -1022,6 +1027,31 @@ public class StatusBar extends SystemUI implements DemoMode,
+                         }
+                     }
+                 }, OverlayPlugin.class, true /* Allow multiple plugins */);
++                
++            getSensorChange();
++    }
++
++     private void getSensorChange(){      
++        SensorManager mSensorMgr = (SensorManager) mContext.getSystemService(Context.SENSOR_SERVICE);       
++        Sensor proximitySensor = mSensorMgr.getDefaultSensor(Sensor.TYPE_PROXIMITY);    
++        SensorEventListener listener = new SensorEventListener() {
++            @Override
++            public void onSensorChanged(SensorEvent event) {               
++                float dist = event.values[0];
++                Log.d("fz", "距离值：" + dist); 
++                if(dist<2295.0){
++                   // 获取电源管理器
++                PowerManager powerManager = (PowerManager) mContext.getSystemService(Context.POWER_SERVICE);
++                   // 亮屏唤醒，参数：当前系统时间、唤醒源标记
++                powerManager.wakeUp(SystemClock.uptimeMillis(), PowerManager.WAKE_REASON_APPLICATION, "app_wake");
++                Log.d("fz", "---执行亮屏目---"); 
++                }                    
++            }
++            @Override
++            public void onAccuracyChanged(Sensor sensor, int accuracy) {}
++        };
++         // 注册（前台持续监听）
++        mSensorMgr.registerListener(listener, proximitySensor, SensorManager.SENSOR_DELAY_NORMAL);
+     }
+ 
+     // ================================================================================
