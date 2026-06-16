@@ -42,7 +42,7 @@ index d945ca54f0..e468db2c3e 100755
  import java.util.ArrayList;
  import java.util.List;
 -
-+import com.android.settings.deviceinfo.DpiPreferenceController;
++import com.android.settings.display.DpiPreferenceController;
  @SearchIndexable(forTarget = SearchIndexable.ALL & ~SearchIndexable.ARC)
  public class DisplaySettings extends DashboardFragment {
      private static final String TAG = "DisplaySettings";
